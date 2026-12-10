@@ -31,8 +31,8 @@ a M3 aplicadas**, **sem push** — D67) — **a REDESIGN-04 está fechada** · *
 (regressão e entrega, integrada por merge `--no-ff` em `0fe59ed`, sem migration, **sem push** — D67; o PR #65 já foi a `main`) ·
 **REDESIGN-09 ✅** (visual em vidro: 09-A a 09-F pelo PR #68, `8389279`, e 09-G pelo PR #69, `a1bda0d`, ambos em `main`,
 sem migration) · **REDESIGN-08 (parte final) ✅** (regressão e entrega sobre o vidro, achados A1 a A8 e defeitos da
-regressão, branch `feat/redesign-08-entrega-final`, **local e sem push**, sem migration) — **🟢 O REDESIGN ESTÁ FECHADO** ·
-próximo: a publicação desta etapa, **a pedido do dono**
+regressão, branch `feat/redesign-08-entrega-final`, **publicada em `main` por PR em 2026-12-10, a pedido do dono**, sem migration; iPhone real
+conferido pelo dono) — **🟢 O REDESIGN ESTÁ FECHADO E PUBLICADO**
 
 ⛔ **A M-F foi aplicada em 2026-10-21** (03-F), pelo MCP, depois do seu "Aplique" literal, numa
 mensagem só para isso (D63). Ela **não** estava no `MIGRATIONS.md`: nasceu da K0 da 03-F, com o
@@ -66,7 +66,8 @@ próximas fases se acumulam em `feat/redesign-00-auditoria` **sem push** e vão 
 
 Branch `feat/redesign-08-entrega-final`, nascida de `66ccda2` (main com a 09-A a 09-G), executada em
 `C:/tmp/08-entrega-final`. Plano `docs/superpowers/plans/2026-12-10-redesign-08-entrega-final.md`. Commits:
-`7938bd7` (achados A1 a A8 sobre o vidro) e `2c6ae4e` (defeitos achados na regressão). **Local e sem push**
+`7938bd7` (achados A1 a A8 sobre o vidro), `2c6ae4e` (defeitos achados na regressão), `e7d0d9d` (documentação) e
+`bbc92ab` (correções da revisão final). **Publicada em `main` por PR em 2026-12-10, a pedido do dono**
 (D67 continua valendo para o que ainda não foi a `main`). **Sem migration e sem dependência nova.**
 Medições, antes e depois de cada achado e a regressão inteira estão em
 `docs/redesign/VIDRO-MEDICOES.md` (seção "REDESIGN-08 (parte final)").
@@ -90,7 +91,7 @@ com teto próprio). Na base de início (`66ccda2`): 417 / 9.535, 204,4 KB, 228,2
 `text-{amber,emerald,sky}-600 dark:-400`; o remédio é migrar para os tokens `*-ink`, fica fora desta etapa) ·
 o X da gaveta direita pode ficar sob o entalhe na paisagem ·
 **não verificado:** o fluxo `/treinos/preparar` → sessão → `/revisar` com desfecho (há uma sessão do dono em
-andamento, que não foi tocada) e o iPhone real. **Ficam como estão (D87):** o header sobre foto clara no escuro,
+andamento, que não foi tocada; fica para o dono). **iPhone real: conferido pelo dono em 2026-12-10, "tudo certo".** **Ficam como estão (D87):** o header sobre foto clara no escuro,
 `DIVIDA_NA_NEVOA` e os cerca de 72 px que a sessão de treino perde no celular.
 
 **Reversão:** `docs/redesign/REVERSAO.md` §6 (ordem: esta etapa, depois a #69, depois a #68).
@@ -1630,12 +1631,12 @@ as colunas já existem e o CHECK já aceita.
 | D75 | **O vidro substitui a direção da 01-B em tipografia, raio, fundo e banner** (2026-11-07): sai a Arial, o fundo vira névoa (exceção declarada à regra 7 do `TOKENS.md` §8) e o banner vira abertura sem caixa. A prévia visual foi aprovada por você antes do código |
 | D76 | **O vidro vem antes da regressão e da entrega da 08** (2026-11-07), para você conferir o visual final uma vez só. A 08 correu em duas partes: as correções que já tinha, e esta etapa final sobre o vidro |
 | D77 | **A barra de ações do celular entra (09-G) e revoga em parte a D65**, que recusava a barra inferior. Ela não é navegação: o menu continua sendo o mesmo. Conferida por você no iPhone real em 2026-11-10 |
-| D78 | **Você delegou as decisões dos achados da regressão em 2026-12-10.** O agente decidiu A1 a A8 e D87, cada uma com o custo declarado abaixo, e nenhuma dependência nova entrou. A conferência no iPhone (Tarefa 13) continua sendo sua |
+| D78 | **Você delegou as decisões dos achados da regressão em 2026-12-10.** O agente decidiu A1 a A8 e D87, cada uma com o custo declarado abaixo, e nenhuma dependência nova entrou. Você conferiu no iPhone real (Tarefa 13) em 2026-12-10: "tudo certo" |
 | D79 | **A1, número do cartão:** `@container/numero` com degraus pela largura da coluna, calibrados para 4 dígitos com sinal, e um teto por valor com folga de 1,08. Peso **600**, não os 650 da spec (o código não muda, o `TOKENS.md` registra). `formatUsd` passou a usar espaço inseparável. **Custo aceito:** o teto pode encolher um valor longo abaixo do degrau da coluna |
 | D80 | **A2, calendário de treinos a 1280 px:** a caixa do nome passou de 19 para 59 px e mostra até 2 linhas, com o nome completo no rótulo acessível e sem linguagem de cobrança. **Custo aceito:** as entradas ficam mais altas |
 | D81 | **A3, bordas de estado:** o menor degrau de [.75, .8, .9, 1] que alcança 3:1 (`/75` não alcançava na névoa clara). Selecionado e hoje no histórico, e hoje no calendário, passam de 1,7–2,4 para 3,1–5,1. O chip "hoje" fica abaixo de 3:1, **registrado como redundante** (o texto "Hoje" carrega o estado), e a borda `/30` da Dieta, decorativa, não mudou. **Custo aceito:** bordas de estado mais presentes |
 | D82 | **A4, sidebar recolhida ao recarregar:** a constante do cookie saiu do módulo `"use client"` para `sidebar-cookies.ts`, sem imports, e o HTML do servidor já sai no estado certo. Sem dependência nova. **Custo aceito:** nenhum além de um arquivo a mais |
-| D83 | **A5, `themeColor`:** par por `prefers-color-scheme` (`#e8ecf3` claro, `#0a0c11` escuro) mais `SincronizaCorDoTema` no provider existente, que segue o tema escolhido no app. **Custo aceito:** a conferência real só existe no seu iPhone |
+| D83 | **A5, `themeColor`:** par por `prefers-color-scheme` (`#e8ecf3` claro, `#0a0c11` escuro) mais `SincronizaCorDoTema` no provider existente, que segue o tema escolhido no app. Conferido por você no iPhone real em 2026-12-10. **Custo aceito:** a conferência real só existe no iPhone |
 | D84 | **A6, tom secundário do chat:** `--chat-secundario` (`--muted-on-fog` em `/ia`, `--muted-foreground` no painel), todos os pares ≥ 4,5:1. **Custo aceito:** uma variável a mais para manter |
 | D85 | **A7, assistente no canto esquerdo:** passa a ficar a 16 px da borda da sidebar em `lg` ou mais, nos três estados, via `--largura-da-sidebar`. O canto direito não muda. **Custo aceito:** o botão salta durante os 300 ms da animação da sidebar |
 | D86 | **A8, gavetas laterais:** recuo de área segura à esquerda e à direita. **Custo aceito:** em paisagem com entalhe o conteúdo perde 47 a 59 px, e o X de fechar da gaveta direita pode ficar sob o entalhe (pendência) |
@@ -1826,13 +1827,12 @@ Os cinco comandos rodaram sobre essa árvore e passaram: `test:run` **331 / 7.39
 `tsc`, `build` e `perf:bundle` (mediana **202,3**, 71 rotas dentro). Na worktree de integração,
 uma rodada foi contaminada por um merge alheio, abortado no meio dela (ver Pendências da 05-C).
 
-## Próximo passo — publicar a etapa final da 08
+## Próximo passo — nenhum: o redesign está fechado e publicado
 
-**O redesign está fechado.** A 09 (vidro) está em `main` pelos PRs #68 e #69, e a etapa final da 08
-(`feat/redesign-08-entrega-final`, `7938bd7` e `2c6ae4e`, mais a documentação deste fechamento) está **local e sem
-push**. O que falta é seu: a conferência no iPhone (`themeColor` nos dois temas, gavetas laterais na paisagem,
-barra de ações, as telas da seção A) e, a seu pedido, o push, o PR e o merge. Se precisar desfazer, `REVERSAO.md` §6.
-Não verificado: o fluxo `/treinos/preparar` → sessão → `/revisar` com desfecho, por haver uma sessão sua em andamento.
+A 09 (vidro) está em `main` pelos PRs #68 e #69, e a etapa final da 08 (`feat/redesign-08-entrega-final`) foi a
+`main` por PR em 2026-12-10, a seu pedido, depois da sua conferência no iPhone real ("tudo certo"). Se precisar
+desfazer, `REVERSAO.md` §6. Fica para você: o fluxo `/treinos/preparar` → sessão → `/revisar` com desfecho, que não
+foi percorrido por haver uma sessão sua em andamento.
 
 ### Histórico — o passo anterior (o PR único #65)
 

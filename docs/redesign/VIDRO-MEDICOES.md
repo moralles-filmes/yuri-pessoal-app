@@ -637,7 +637,7 @@ e `2c6ae4e` (defeitos achados na regressão). Sem migration e sem dependência n
 - **Folhas visuais:** harness de iframes, 4 larguras lado a lado (390, 768, 1280 e 1440), por tema.
 - **Contraste fora dos testes:** cor computada de texto e borda contra o fundo composto até `--fog-base`
   e, quando o texto pousa direto na névoa, contra o centro de cada mancha.
-- ⚠️ **Limite:** a janela do Chrome do dono não desacelera a CPU e o iPhone real só entra na Tarefa 13.
+- ⚠️ **Limite:** a janela do Chrome do dono não desacelera a CPU e o iPhone real entrou na Tarefa 13 (conferido pelo dono em 2026-12-10: "tudo certo").
   Desempenho de rolagem não foi medido de novo nesta etapa: nada mudou na pintura, só tamanho de fonte,
   borda e posição.
 
@@ -777,9 +777,10 @@ cada item).
 
 ### Não verificado
 
+**iPhone real (Tarefa 13): conferido pelo dono em 2026-12-10, "tudo certo".** Fica de fora só o fluxo abaixo.
+
 - O fluxo `/treinos/preparar` → sessão → `/revisar` com desfecho: há uma sessão do dono em andamento,
   que não foi tocada, e `/preparar` redireciona para ela. Fica para o dono.
-- O iPhone real (Tarefa 13).
 
 ### Pendências
 
