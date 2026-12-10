@@ -98,7 +98,7 @@ da seção A vêm do pedido do dono de 2026-12-10 e estão copiadas abaixo.
   - `it("degraus crescem com a largura")`: X e Y estritamente crescentes;
   - `it("topo do Indicador é 1,75rem e o do StatCard 1,5rem; piso ≥ 0,875rem")`;
   - `it("o piso cabe na coluna mais estreita medida")`: `piso·16·K·FOLGA ≤ COLUNA_MINIMA_PX`;
-  - `it("valorSemQuebra")`: o pior caso de 8 dígitos (`piorCaso(8)`) → `true`; `"R$ 1,00"` com U+00A0 →
+  - `it("valorSemQuebra")`: o pior caso de 8 dígitos (`piorCaso(8)`) → `true`; o valor de 1 real formatado pelo Intl (`piorCaso(1)`, com U+00A0) →
     `true`; `"3/5"` → `true`; `"15/12/2026"` → `true`; `"Beber água"` → `false`;
     `"15 dia(s)"` → `false`;
   - varredura de `indicador.tsx` (sem comentários): a coluna `min-w-0 flex-1` tem
