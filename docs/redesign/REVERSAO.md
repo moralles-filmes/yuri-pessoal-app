@@ -91,3 +91,49 @@ nada — as funções ficam no banco sem chamador. Removê-las é opcional e tam
 2. md5 dos saldos (§1) igual ao anotado.
 3. `/dashboard`, `/dashboard/financeiro`, `/faturas`, `/terceiros` e `/relatorios` abrem sem erro.
 4. As duas contagens do §4.
+
+## 6. Reverter o vidro (#68, #69) e a etapa final da 08
+
+**Escrito em 2026-12-10.** Vale para três merges já em `main` (ou a entrar): o vidro 09-A a 09-F
+(PR #68, `8389279`), a barra de ações do celular 09-G (PR #69, `a1bda0d`) e a etapa final da 08
+(achados A1 a A8 e defeitos da regressão). **Nenhuma das três tem migration.** Elas vêm
+depois do PR #65 do §2, que o §2 desfaz e este não.
+
+### Ordem: esta etapa → #69 → #68
+
+Cada uma por PR, com `git revert -m 1 <commit do merge>`, **na ordem inversa** da entrada:
+
+1. **A etapa final da 08**, primeiro. Ela edita a mesma linha `export const viewport` que a #69
+   criou, e a #69 se apoia na casca da #68.
+2. **A #69** (`a1bda0d`).
+3. **A #68** (`8389279`).
+
+```bash
+git switch main && git pull
+git switch -c revert/redesign-08-final
+git revert -m 1 <commit do merge da etapa final>
+git push -u origin revert/redesign-08-final       # e abra o PR de reversão
+# repita para a #69 e depois para a #68, cada uma em seu PR
+```
+
+Reverter fora de ordem conflita: a #69 criou a linha `export const viewport` e a etapa final a editou,
+então reverter a #69 antes dela dá conflito nessa linha. O Instant Rollback do §3 vale aqui também e é
+mais rápido; o PR de reversão é o que impede o próximo push em `main` de publicar tudo de novo.
+
+### O que não se reverte sozinho
+
+- **`viewport-fit=cover`:** criado pela #69 na linha `export const viewport`. Reverter só a #69 com a
+  etapa final ainda em `main` conflita nessa linha, e a resolução manual **tem de manter o
+  `themeColor`** (par claro `#e8ecf3` e escuro `#0a0c11`) que a etapa final acrescentou.
+- **As preferências do assistente no banco** (`floating_corner` e `floating_hidden`): já existiam antes
+  da 09 e continuam valendo, qualquer que seja o código.
+- **Os cookies `yuri:sidebar-*`:** ficam no navegador de quem os gravou; nenhuma reversão os apaga.
+- **O banco:** nada a desfazer. As três não têm migration.
+
+### Depois de reverter — confira
+
+1. `curl -sD - -o /dev/null https://app.yurimoraes.com.br/login | grep x-vercel-id` → `gru1::gru1`.
+2. `/dashboard`, `/dashboard/financeiro`, `/faturas`, `/treinos/calendario` e `/ia` abrem sem erro e
+   sem rolagem horizontal a 390 px.
+3. Se a etapa final foi revertida, o defeito A4 volta: a sidebar recolhida pode reabrir expandida ao
+   recarregar. Isso é o comportamento anterior, não uma falha da reversão.

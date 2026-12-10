@@ -621,3 +621,174 @@ header, que quebra a premissa `top-16` das barras fixas — por isso não foi fe
   recorte.
 - Sessão de treino: as três barras fixas sobem para cima da barra de ações (cerca de 72 px a menos de
   tela durante o treino no celular).
+
+## REDESIGN-08 (parte final) — regressão e entrega sobre o vidro (2026-12-10)
+
+Base: `66ccda2` (main com a 09-A a 09-G, PRs #68 e #69). Commits desta etapa: `7938bd7` (achados A1 a A8)
+e `2c6ae4e` (defeitos achados na regressão). Sem migration e sem dependência nova.
+
+### Como foi medido
+
+- **Servidor:** produção local (`npm run build && npm run start`), nunca o `next dev`, com a sessão do
+  dono. Os números de testes e de bundle saem dos cinco comandos do projeto, rodados de verdade na
+  ponta, depois dos dois commits.
+- **Varredura do DOM:** script no navegador, rota por rota, medindo rolagem horizontal, `sticky` sob o
+  header, controle sob a barra de ações do celular e número quebrado em duas linhas.
+- **Folhas visuais:** harness de iframes, 4 larguras lado a lado (390, 768, 1280 e 1440), por tema.
+- **Contraste fora dos testes:** cor computada de texto e borda contra o fundo composto até `--fog-base`
+  e, quando o texto pousa direto na névoa, contra o centro de cada mancha.
+- ⚠️ **Limite:** a janela do Chrome do dono não desacelera a CPU e o iPhone real só entra na Tarefa 13.
+  Desempenho de rolagem não foi medido de novo nesta etapa: nada mudou na pintura, só tamanho de fonte,
+  borda e posição.
+
+### Testes e orçamento
+
+| | Antes do redesign (`AUDITORIA.md` §1) | Antes do vidro (base `2fa0e01`) | Início desta etapa (`66ccda2`) | Agora (`2c6ae4e`) |
+| --- | --- | --- | --- | --- |
+| Testes | 3.738 (185 arquivos) | 8.285 (368 arquivos) | 9.535 (417 arquivos) | **9.687 (425 arquivos)** |
+| Mediana de JS gz | 213,9 KB | 203,0 KB | 204,4 KB | **205,1 KB** |
+| Rota mais pesada | 281,6 KB (`/(app)/configuracoes`) | 226,4 KB (`/(app)/todo`) | 228,2 KB (`/(app)/todo`) | **228,8 KB (`/(app)/todo`)** |
+| Rotas | 68 | 71 | 71 | **71** |
+| Rotas com teto próprio | 1 | 0 | 0 | **0** |
+| Rotas acima de 250 KB | 0 | 0 | 0 | **0** |
+
+`test:run`, `lint`, `tsc`, `build` e `perf:bundle`: saída 0 nos cinco, na ponta. Esta etapa custou
+**+0,7 KB** na mediana e **+0,6 KB** na rota mais pesada, sobre a base de início. Desde o redesign a
+mediana caiu 8,8 KB e a rota mais pesada, 52,8 KB; o teto de 285 KB deixou de existir.
+
+### Achados A1 a A8 (antes e depois)
+
+**A1 — número do cartão**
+
+- **Antes:** o tamanho seguia a viewport, e um valor longo quebrava ou era cortado.
+- **Depois:** `@container/numero`, com degraus pela largura da coluna, calibrados para 4 dígitos com
+  sinal sem folga, mais um teto por valor, `min(var(--degrau), calc(100cqi/var(--numero-em)))`, com
+  folga de 1,08. Escada do `Indicador`: piso de 1rem; 1,125 a partir de 7,25rem; 1,25 a partir de 8;
+  1,5 a partir de 9,75; 1,75 a partir de 11,25rem. Larguras medidas por número: K4 = 6,3375em,
+  K6 = 7,581em, K8 = 9,069em.
+- **Prova:** o pior caso (8 dígitos inteiros, negativo) foi injetado no DOM e deu 0 quebras em
+  18 rotas × 4 larguras, também com a sidebar recolhida e nos dois temas (110 números). Tamanhos
+  reais, de 16 a 28 px.
+- **Notas:** peso 600 (a spec citava 650). `formatUsd` passou a usar espaço inseparável.
+- **Custo:** o teto pode encolher um valor longo abaixo do degrau da coluna.
+
+**A2 — calendário de treinos a 1280 px**
+
+- **Antes:** a caixa do nome tinha 19 px e mostrava 2 a 3 caracteres.
+- **Depois:** 59 px, até 2 linhas (`line-clamp-2`, quebra entre palavras). O descanso cabe em 1 linha,
+  "Não realizado" quebra sem estourar, e o rótulo acessível da coluna leva o nome completo (68 a 81
+  caracteres). Sem linguagem de cobrança (invariante 22 do módulo).
+- **Custo:** as entradas ficam mais altas.
+
+**A3 — bordas de estado** (contraste claro / escuro)
+
+| Borda | Antes | Depois |
+| --- | --- | --- |
+| Histórico selecionado sobre a névoa | 1,80 / 2,62 | 3,41 / 5,05 (`border-primary`) |
+| Histórico selecionado sobre o Card | 2,29 / 2,82 | 4,58 / 5,13 |
+| Histórico, hoje | 2,42 / 3,09 | 3,08 / 4,03 (`/75`) |
+| Calendário, hoje (semana e mês) | 1,78 / 2,27 | 3,23 / 4,62 (`border-primary bg-primary/5`) |
+| Chip "hoje" | 1,69 / 2,09 | 2,23 / 2,93 (`/75`) |
+
+- O chip fica abaixo de 3:1 e foi registrado como redundante: o texto "Hoje" carrega o estado.
+- A borda `/30` da Dieta mede 1,13 / 1,49 e é decoração; foi registrada e não mudou.
+- Regra de escolha: o menor degrau de [.75, .8, .9, 1] que passa. O `/75` não alcançava 3:1 na névoa clara.
+
+**A4 — sidebar recolhida ao recarregar**
+
+- **Causa:** a constante do cookie vinha de um módulo `"use client"`, e no servidor ela virava
+  `registerClientReference`, não o texto. O layout nunca achava o cookie.
+- **Depois:** `sidebar-cookies.ts`, sem `"use client"` e sem imports. O HTML do servidor já sai
+  recolhido (4,75rem), oculto (0) ou expandido (16rem). Sem dependência nova.
+
+**A5 — `themeColor`**
+
+- Par por `prefers-color-scheme`: claro `#e8ecf3`, escuro `#0a0c11` (o `--fog-base` de cada tema).
+- `SincronizaCorDoTema`, no provider existente, reescreve as metas pelo tema escolhido. Observa a
+  classe do `html` e o `head`, porque a navegação no cliente reescrevia as metas. Sem import novo na
+  casca. A conferência no iPhone é do dono.
+
+**A6 — tom secundário do chat**
+
+- Variável `--chat-secundario`: `--muted-on-fog` em `/ia` e `--muted-foreground` no painel.
+- `/ia` claro, "Pergunte…": 3,80 → 5,26. `/ia` escuro, atalhos: 3,87 → 5,53 (4,75 no hover), com a
+  descrição em `foreground/75`. Painel escuro, atalhos: 4,35 → 6,13. Todos ≥ 4,5.
+
+**A7 — assistente no canto esquerdo**
+
+- **Antes:** sobrepunha 43×32 px ao "Recolher".
+- **Depois:** fica a 16 px da borda da sidebar em `lg` ou mais, nos três estados (expandida 256 → 272,
+  recolhida 76 → 92, oculta 0 → 16), via `--largura-da-sidebar`. O canto direito não muda.
+- **Custo:** o botão salta durante os 300 ms da animação da sidebar.
+
+**A8 — gavetas laterais**
+
+- `data-[side=left]:pl-[env(safe-area-inset-left)]` e `data-[side=right]:pr-[env(safe-area-inset-right)]`.
+- **Custo:** em paisagem com entalhe, o conteúdo perde 47 a 59 px.
+- **Pendência:** o X de fechar é `absolute right-3` e pode ficar sob o entalhe na gaveta direita.
+
+### Regressão (Tarefa 9)
+
+**Varredura do DOM**
+
+- Alcance: 59 rotas estáticas × 6 larguras (390, 640, 720, 768, 1280, 1440) × 2 temas, mais 5 rotas
+  com identificador e `/revisar` de uma sessão concluída.
+- Resultado: 0 rolagem horizontal, 0 `sticky` sob o header, 0 controle sob a barra de ações, 0 número
+  quebrado.
+- Falsos positivos explicados: `/relatorios` (um `details` fechado) e `/terceiros` (trilho com
+  rolagem própria).
+
+**Folhas visuais** (4 larguras lado a lado): `/faturas` no claro, `/dashboard/financeiro` no escuro e
+`/ia` no claro. O resto foi conferido só pelo DOM.
+
+**Teclado**
+
+- Ordem da casca certa e foco visível em todo lugar.
+- Lançar: o seletor prende o foco, e o formulário foi percorrido até Salvar sem enviar.
+- Busca: Ctrl+K, digitar, setas e Enter navega.
+- Assistente: Ctrl+I põe o foco no painel.
+
+**Defeitos achados e corrigidos (`2c6ae4e`)**
+
+- **R1:** em `/treinos/hoje` e nos locais da sessão, um grupo de botões `shrink-0 flex-wrap` estourava a
+  390 px. Passou a `min-w-0`, com um teste de varredura e exceções ancoradas.
+- **R2:** a sessão ao vivo não tinha `h1`. O nome do treino virou `h1`.
+- **R3:** arrastar pelo teclado não fazia nada nos calendários de Treinos e do TO-DO nem no quadro.
+  `sortableKeyboardCoordinates` é inerte com `useDraggable`, e `pointerWithin` devolve vazio sem
+  ponteiro. Correção: o getter padrão e colisão por retângulo quando não há ponteiro. Já era defeito
+  anterior no `task-calendar`.
+- **R4:** Esc fechava Lançar, busca e assistente com o foco no `body`. Um hook devolve o foco à origem,
+  e um sentinela captura a origem antes do `autoFocus`.
+- Conferidos no build de produção: R4 nos 3 fluxos; R3 com Espaço, setas e Esc sem gravar; R1 a 390 px;
+  R2 com um único `h1`.
+
+**Arrastar:** toda lista arrastável tem alternativa sem arrastar (teclado e, onde existe, o menu de
+cada item).
+
+**Contraste fora dos testes** (59 rotas × 2 temas a 1280 px): **34 pares falham**.
+
+- 10 estão abaixo de 3:1: a paleta `text-{amber,emerald,sky}-600 dark:-400` (68 ocorrências em cerca de
+  40 arquivos), o badge secundário em `/rotinas` (2,34) e a dropzone de `/ia/comprovantes`
+  desabilitada (isenta).
+- 24 ficam entre 3,0 e 4,49: `primary` sobre tintas de `primary`, `foreground` sobre `bg-track` da
+  Dieta (3,39) e `muted` sobre tintas.
+- **Decisão:** nenhuma correção de contraste nesta etapa, porque o problema é sistêmico. Fica como
+  pendência; o remédio é migrar para os tokens `*-ink`.
+
+### Não verificado
+
+- O fluxo `/treinos/preparar` → sessão → `/revisar` com desfecho: há uma sessão do dono em andamento,
+  que não foi tocada, e `/preparar` redireciona para ela. Fica para o dono.
+- O iPhone real (Tarefa 13).
+
+### Pendências
+
+- Contraste sistêmico dos pares acima (migrar para os tokens `*-ink`).
+- Os anúncios do dnd-kit ao leitor de tela saem em inglês.
+- O X da gaveta direita pode ficar sob o entalhe na paisagem do iPhone.
+
+### Ficam como estão (D87)
+
+- O header sobre foto clara no modo escuro.
+- `DIVIDA_NA_NEVOA`: o teste segue impedindo uso novo.
+- Os cerca de 72 px que a sessão de treino perde no celular com a barra de ações.

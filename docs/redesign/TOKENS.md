@@ -428,10 +428,55 @@ Nenhum token ou material novo. Saíram `--banner-from` e `--banner-to`.
 | Peça | Forma e tipografia |
 | --- | --- |
 | Abertura | sem caixa; data 15 px; `<h1>` 54 px (38 px no celular) / 700 / −0,04em; linha 19 px (17 px no celular); só `foreground` e `muted-on-fog` |
-| `Indicador` | `Card` (raio 24); ícone `size-10`, raio 12, tingimento a 10%, sem anel; número 24 px, 28 px com o cartão a partir de 16rem de conteúdo |
+| `Indicador` | `Card` (raio 24); ícone `size-10`, raio 12, tingimento a 10%, sem anel; número em **600** (a spec citava 650; o código não muda, D79) e tamanho pela escada abaixo, que substituiu o "24 px, 28 px a partir de 16rem" original |
 | `Bloco` e `CardShell` | raio 28; título 17 px / 600 / −0,018em; "Ver tudo" em `text-sm` e `text-primary` |
 | `StatCard` | `Card` (raio 24); `p-[15px] sm:p-[19px]` (desconto da borda); ícone como o do `Indicador`; número 24 px |
 | `PageHeader` | `<h1>` 32 px (26 px no celular) / 700 / −0,03em |
+
+#### Escada de tamanho do número do `Indicador` (REDESIGN-08, parte final, A1)
+
+O tamanho segue a **largura do cartão**, não a da viewport: o cartão é `@container/numero`. Os degraus
+foram calibrados para 4 dígitos com sinal, sem folga; um teto por valor evita que um número longo
+quebre ou seja cortado.
+
+| Largura da coluna (container) | Tamanho do número |
+| --- | --- |
+| piso | 1rem |
+| a partir de 7,25rem | 1,125rem |
+| a partir de 8rem | 1,25rem |
+| a partir de 9,75rem | 1,5rem |
+| a partir de 11,25rem | 1,75rem |
+
+- **Teto por valor:** `min(var(--degrau), calc(100cqi / var(--numero-em)))`, com folga de **1,08**.
+  `--numero-em` é a largura medida do próprio valor, em `em`, vezes a folga (só existe quando há
+  teto). Larguras de referência: K4 = 6,3375em, K6 = 7,581em e K8 = 9,069em. O teto pode encolher um valor longo abaixo do degrau da coluna, e é o custo aceito.
+- **Peso 600.** `formatUsd` usa espaço inseparável entre o símbolo e o valor.
+- **Prova:** o pior caso (8 dígitos inteiros, negativo) injetado no DOM dá 0 quebras em 18 rotas ×
+  4 larguras, com a sidebar recolhida e nos dois temas. Tamanhos reais de 16 a 28 px.
+
+#### Cor da barra do navegador (`themeColor`, A5)
+
+Par por `prefers-color-scheme`, igual ao `--fog-base` de cada tema:
+
+| Tema | `themeColor` |
+| --- | --- |
+| Claro | `#e8ecf3` |
+| Escuro | `#0a0c11` |
+
+`SincronizaCorDoTema`, no provider de tema existente, reescreve as metas pelo tema **escolhido** no app
+(que pode divergir do sistema). Observa a classe do `html` e o `head`, porque a navegação no cliente
+reescrevia as metas. Mudou o `--fog-base`? Mude os dois valores. A conferência no iPhone é do dono.
+
+#### Tom secundário do chat (`--chat-secundario`, A6)
+
+| Onde | Valor da variável |
+| --- | --- |
+| `/ia` (texto direto na névoa) | `--muted-on-fog` |
+| Painel do assistente (superfície de sobreposição) | `--muted-foreground` |
+
+Texto secundário do chat usa **só** essa variável. `/ia` claro, "Pergunte…": 3,80 → 5,26. `/ia`
+escuro, atalhos: 3,87 → 5,53 (4,75 no hover), com a descrição em `foreground/75`. Painel escuro,
+atalhos: 4,35 → 6,13. Todos ≥ 4,5:1.
 
 ---
 

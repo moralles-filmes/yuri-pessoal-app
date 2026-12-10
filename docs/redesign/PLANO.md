@@ -179,7 +179,7 @@ Um lote por vez, cada um com seu gate.
 
 ---
 
-## REDESIGN-08 — Regressão e entrega
+## REDESIGN-08 — Regressão e entrega ✅ CONCLUÍDA (as duas partes)
 
 Testes operacionais · revisão claro/escuro · **390/768/1280/1440 px e zoom 200%** ·
 acessibilidade (teclado, foco visível, contraste, retorno de foco, alternativa a arrastar) ·
@@ -191,9 +191,14 @@ comparação de performance antes/depois · documentação · plano de reversão
 as correções que ela já tinha em andamento; a regressão e a entrega ficam para **depois** da 09,
 para conferirem o visual final uma vez só.
 
+**✅ Parte final (2026-12-10):** a regressão e a entrega sobre o vidro fecharam na branch
+`feat/redesign-08-entrega-final` (local, sem push): achados A1 a A8, defeitos R1 a R4 da regressão, medições e
+reversão. Plano `docs/superpowers/plans/2026-12-10-redesign-08-entrega-final.md`; resultado em
+`docs/redesign/VIDRO-MEDICOES.md` e decisões D78 a D87 no `STATUS.md`; reversão em `REVERSAO.md` §6.
+
 ---
 
-## REDESIGN-09 — Visual em vidro
+## REDESIGN-09 — Visual em vidro ✅ CONCLUÍDA (09-A a 09-G)
 
 Desenho: `docs/superpowers/specs/2026-11-07-redesign-09-vidro-design.md` (aprovado em
 2026-11-07, com a prévia visual que o dono aprovou). Material, forma e movimento. **Não muda o
@@ -201,16 +206,16 @@ que nenhuma tela mostra nem o que nenhum número significa.** Nenhuma migration.
 
 | Subfase | Escopo | Plano |
 | --- | --- | --- |
-| **09-A** | tokens medidos, névoa, materiais, raio, fonte | `docs/superpowers/plans/2026-11-07-09a-vidro-tokens-e-fundo.md` |
-| **09-B** | primitivas de `src/components/ui/` | escrito no início da subfase |
-| **09-C** | casca: sidebar, header, menu do celular, assistente, login | idem |
-| **09-D** | abertura (substitui o banner), indicador, bloco, `StatCard`, `PageHeader` | idem |
-| **09-E** | gráficos | idem |
-| **09-F** | varredura dos módulos e conferência de todas as rotas | idem |
-| **09-G** | barra de ações do celular (Buscar · Novo lançamento · Assistente) | `docs/superpowers/plans/2026-11-10-redesign-09g-barra-de-acoes.md` |
+| **09-A** ✅ | tokens medidos, névoa, materiais, raio, fonte | `docs/superpowers/plans/2026-11-07-09a-vidro-tokens-e-fundo.md` |
+| **09-B** ✅ | primitivas de `src/components/ui/` | escrito no início da subfase |
+| **09-C** ✅ | casca: sidebar, header, menu do celular, assistente, login | idem |
+| **09-D** ✅ | abertura (substitui o banner), indicador, bloco, `StatCard`, `PageHeader` | idem |
+| **09-E** ✅ | gráficos | idem |
+| **09-F** ✅ | varredura dos módulos e conferência de todas as rotas | idem |
+| **09-G** ✅ | barra de ações do celular (Buscar · Novo lançamento · Assistente) | `docs/superpowers/plans/2026-11-10-redesign-09g-barra-de-acoes.md` |
 
-Decisões do dono que entram com ela (numerar a partir da próxima D livre no STATUS na hora da
-integração):
+Entrou em `main` pelos PRs #68 (09-A a 09-F, `8389279`) e #69 (09-G, `a1bda0d`). Decisões do dono que
+entraram com ela (hoje D75 a D77 no `STATUS.md`):
 
 - o visual em vidro substitui a direção da 01-B em tipografia (sai a Arial), raio, fundo
   (névoa, exceção declarada à regra 7 do `TOKENS.md` §8) e banner (vira abertura sem caixa);
