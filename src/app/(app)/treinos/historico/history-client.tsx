@@ -752,7 +752,7 @@ function SessionRow({
         sobreNevoa
           ? `${MATERIAL_CARTAO} rounded-[16px]`
           : `${MATERIAL_LADRILHO} rounded-[14px]`,
-        selected && "border-primary/60",
+        selected && "border-primary",
       )}
     >
       <input
@@ -899,7 +899,7 @@ function CalendarView({
                 className={cn(
                   "min-h-[64px] rounded-lg border border-border/60 p-1 text-left",
                   !inMonth && "opacity-40",
-                  date === hoje && "border-primary/60",
+                  date === hoje && "border-primary/75",
                 )}
               >
                 <span className="text-xs text-muted-foreground">

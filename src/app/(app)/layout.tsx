@@ -1,9 +1,9 @@
 import { cookies } from "next/headers";
+import { AppShell } from "@/components/layout/app-shell";
 import {
-  AppShell,
   SIDEBAR_COOKIE,
   SIDEBAR_HIDDEN_COOKIE,
-} from "@/components/layout/app-shell";
+} from "@/components/layout/sidebar-cookies";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { getUnreadCount } from "@/lib/notifications/queries";
 import { getDisplayName } from "@/lib/settings/queries";

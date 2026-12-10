@@ -16,6 +16,11 @@ const ler = (...partes: string[]) =>
 const classes = (fonte: string) => new Set(fonte.match(/[^\s"'`{}<>]+/g) ?? []);
 const tem = (fonte: string, classe: string) => classes(fonte).has(classe);
 
+// A8/A7 — o canto esquerdo some do caminho da sidebar: 16 px da borda direita dela, que a casca
+// publica em `--largura-da-sidebar` (0 quando não há sidebar, ex.: abaixo de `lg` ou oculta).
+const DISTANCIA_ESQUERDA = "calc(env(safe-area-inset-left,0px)+var(--largura-da-sidebar,0px)+1rem)";
+const LEFT_LG = `lg:left-[${DISTANCIA_ESQUERDA}]`;
+
 describe("09-G · área segura e recuo", () => {
   it("o layout raiz exporta `viewport` com viewport-fit=cover (tipo importado de next)", () => {
     const layout = ler("app", "layout.tsx");
@@ -234,21 +239,84 @@ describe("09-G · assistente na barra", () => {
   it("o canto escolhe só o lado, e só em lg", () => {
     expect(ramos, 'ramo `canto === "direita" ? "…" : "…"`').not.toBeNull();
     expect(tem(ramos?.[1] ?? "", "lg:right-4")).toBe(true);
-    expect(tem(ramos?.[2] ?? "", "lg:left-4")).toBe(true);
+    expect(tem(ramos?.[2] ?? "", LEFT_LG)).toBe(true);
+    expect(tem(ramos?.[1] ?? "", LEFT_LG)).toBe(false);
     expect(tem(ramos?.[1] ?? "", "lg:left-4")).toBe(false);
+    expect(tem(ramos?.[2] ?? "", "lg:left-4")).toBe(false);
     expect(tem(ramos?.[2] ?? "", "lg:right-4")).toBe(false);
+    // Nenhum `left-*`/`right-*` sem `lg:` em ramo nenhum: abaixo de lg o botão é item da barra.
     for (const lado of [ramos?.[1] ?? "", ramos?.[2] ?? ""]) {
+      for (const c of classes(lado)) expect(c, c).not.toMatch(/^(?:left|right)-/);
       expect(tem(lado, "right-4")).toBe(false);
       expect(tem(lado, "left-4")).toBe(false);
     }
+  });
+
+  it("A7 · `--largura-da-sidebar` da casca bate com a largura de cada ramo da sidebar", () => {
+    const sidebar = ler("components", "layout", "sidebar.tsx");
+    const larguraDaSidebar = (classe: string) => {
+      const arbitraria = classe.match(/^w-\[(.+)\]$/)?.[1];
+      if (arbitraria) return arbitraria;
+      if (classe === "w-0") return "0px";
+      const n = classe.match(/^w-(\d+)$/)?.[1];
+      return n ? `${Number(n) / 4}rem` : "";
+    };
+    const ramo = sidebar.match(
+      /hidden\s*\?\s*"([^"]*)"\s*:\s*collapsed\s*\?\s*"([^"]*)"\s*:\s*"([^"]*)"/,
+    );
+    expect(ramo, "ramos oculto/recolhida/expandida do aside").not.toBeNull();
+    const [oculto, recolhida, expandida] = [1, 2, 3].map(
+      (i) => [...classes(ramo?.[i] ?? "")].find((c) => /^w-/.test(c)) ?? "",
+    );
+    const esperado = {
+      oculto: larguraDaSidebar(oculto),
+      recolhida: larguraDaSidebar(recolhida),
+      expandida: larguraDaSidebar(expandida),
+    };
+    expect(esperado).toEqual({ oculto: "0px", recolhida: "4.75rem", expandida: "16rem" });
+
+    const shell = ler("components", "layout", "app-shell.tsx");
+    const publicada = shell.match(
+      /"--largura-da-sidebar":\s*hidden\s*\?\s*"([^"]+)"\s*:\s*collapsed\s*\?\s*"([^"]+)"\s*:\s*"([^"]+)"/,
+    );
+    expect(publicada, "a raiz da casca define --largura-da-sidebar nos três ramos").not.toBeNull();
+    expect({
+      oculto: publicada?.[1],
+      recolhida: publicada?.[2],
+      expandida: publicada?.[3],
+    }).toEqual(esperado);
+    // A variável vai na RAIZ (o `<div>` com a área segura): o botão `fixed` a herda de lá.
+    const raiz = shell.match(/return\s*\(\s*(<div\b[^>]*>)/)?.[1] ?? "";
+    expect(raiz, "raiz da casca").toContain("pl-[env(safe-area-inset-left)]");
+    expect(raiz).toContain("--largura-da-sidebar");
+  });
+
+  it("A7 · nenhum import novo na casca: as listas de importações não mudaram", () => {
+    const origens = (fonte: string) => [...fonte.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]);
+    expect(origens(shell)).toEqual([
+      "react", "./sidebar", "./header", "./barra-de-acoes", "@/components/ai/floating-assistant",
+      "@/lib/ai/painel", "./sidebar-cookies",
+    ]);
+    expect(origens(botaoFonte)).toEqual([
+      "react", "next/dynamic", "lucide-react", "@/lib/utils", "@/components/ui/materiais",
+      "@/components/shared/use-lazy-dialog", "@/lib/ai/painel",
+    ]);
+  });
+
+  it("A7 · a sidebar não ganhou transição no `left` do botão (a mola da PRESSAO fica)", () => {
+    expect(tem(botao, "lg:transition-[left]")).toBe(false);
+    for (const c of classes(botao)) expect(c, c).not.toMatch(/^(?:[\w-]+:)*transition(?:-|$)/);
   });
 
   it("o <div> que embrulha o painel é `contents`, para não virar item vazio (e gap) da barra", () => {
     expect(envoltorio, "<div …><Painel").not.toBe("");
     expect(tem(envoltorio, "contents")).toBe(true);
     // Os dois ramos do canto (e as variáveis do indicador) continuam lá.
-    expect(envoltorio).toContain("--assistente-esquerda:1rem");
-    expect(envoltorio).toContain("--assistente-direita:1rem");
+    // A8/A7: à esquerda o indicador acompanha o botão (calc com a largura da sidebar); à direita
+    // nada muda.
+    expect(envoltorio).toContain(`"contents [--assistente-esquerda:${DISTANCIA_ESQUERDA}] [--assistente-direita:auto]"`);
+    expect(envoltorio).toContain('"contents [--assistente-esquerda:auto] [--assistente-direita:1rem]"');
+    expect(envoltorio).not.toContain("--assistente-esquerda:1rem");
   });
 
   it("o indicador de carregamento sobe pelo recuo da barra e vai para a direita no celular", () => {
@@ -428,5 +496,87 @@ describe("09-G · correções finais", () => {
     expect(tem(conteiner, "pt-2")).toBe(true);
     expect(tem(conteiner, "pb-[calc(env(safe-area-inset-bottom)+0.75rem)]")).toBe(true);
     expect(barra).toContain("h-[52px]");
+  });
+});
+
+describe("A8 · gavetas laterais respeitam o recorte do aparelho na paisagem", () => {
+  const sheet = ler("components", "ui", "sheet.tsx");
+  const base = sheet.match(/"(fixed z-50 flex flex-col[^"]*)"/)?.[1] ?? "";
+  const ESQUERDA = "data-[side=left]:pl-[env(safe-area-inset-left)]";
+  const DIREITA = "data-[side=right]:pr-[env(safe-area-inset-right)]";
+
+  // Tag de abertura de cada `<SheetContent …>` (sem comentários), contando chaves e aspas para
+  // não parar no `>` de uma arrow function nem de um literal.
+  const abertura = (fonte: string, desde: number) => {
+    let profundidade = 0;
+    let aspas = "";
+    for (let i = desde; i < fonte.length; i += 1) {
+      const c = fonte[i];
+      if (aspas) {
+        if (c === aspas) aspas = "";
+      } else if (c === '"' || c === "'" || c === "`") aspas = c;
+      else if (c === "{") profundidade += 1;
+      else if (c === "}") profundidade -= 1;
+      else if (c === ">" && profundidade === 0) return fonte.slice(desde, i + 1);
+    }
+    return "";
+  };
+
+  type Chamador = { arquivo: string; lado: string; classe: string };
+  const chamadores: Chamador[] = [];
+  const varrer = (dir: string) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) varrer(p);
+      else if (/\.tsx$/.test(e.name) && !/\.test\.tsx$/.test(e.name)) {
+        if (p === path.join(SRC, "components", "ui", "sheet.tsx")) continue;
+        const fonte = semComentarios(fs.readFileSync(p, "utf8").replace(/\r/g, ""));
+        for (const m of fonte.matchAll(/<SheetContent\b/g)) {
+          const tag = abertura(fonte, m.index ?? 0);
+          // Sem `side`, o padrão da primitiva é `right`.
+          const lado = tag.match(/\bside="(\w+)"/)?.[1] ?? (/\bside=\{/.test(tag) ? "dinamico" : "right");
+          const classe = tag.match(/\bclassName="([^"]*)"/)?.[1] ?? "";
+          chamadores.push({ arquivo: path.relative(SRC, p).replace(/\\/g, "/"), lado, classe });
+        }
+      }
+    }
+  };
+  varrer(SRC);
+  const laterais = chamadores.filter((c) => c.lado !== "bottom" && c.lado !== "top");
+
+  it("a base do SheetContent recua a área segura de cada lado, igual ao `bottom` da 09-G", () => {
+    expect(base, "classes base do SheetContent").not.toBe("");
+    expect(tem(base, ESQUERDA)).toBe(true);
+    expect(tem(base, DIREITA)).toBe(true);
+    expect(tem(base, "data-[side=bottom]:pb-[env(safe-area-inset-bottom)]")).toBe(true);
+  });
+
+  it("o menu do celular (`w-72 gap-0 p-0`) e o detalhe de tarefa (`p-0`) mantêm os dois recuos", () => {
+    for (const chamador of ["w-72 gap-0 p-0", "flex flex-col gap-0 overflow-y-auto p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"]) {
+      const resultado = classes(cn(base, chamador));
+      expect(resultado.has(ESQUERDA), chamador).toBe(true);
+      expect(resultado.has(DIREITA), chamador).toBe(true);
+      expect(resultado.has("p-0"), chamador).toBe(true);
+    }
+  });
+
+  it("a varredura achou os chamadores laterais conhecidos", () => {
+    const arquivos = laterais.map((c) => c.arquivo);
+    expect(laterais.length).toBeGreaterThan(8);
+    expect(arquivos).toContain("components/layout/mobile-nav.tsx");
+    expect(arquivos).toContain("components/todo/task-detail-sheet.tsx");
+    expect(arquivos).toContain("components/ai/floating-assistant-panel.tsx");
+    expect(arquivos).toContain("components/shared/painel/gaveta-de-registros-impl.tsx");
+  });
+
+  it("nenhum chamador lateral anula os recuos (nem `pl-*`/`pr-*`/`px-*`/`p-*` com data-[side=…])", () => {
+    for (const { arquivo, classe } of laterais) {
+      for (const c of classes(classe)) {
+        expect(c, `${arquivo}: ${c}`).not.toMatch(/^data-\[side=(?:left|right)\]:(?:[\w-]+:)*(?:p|px|pl|pr|ps|pe)-/);
+      }
+      const resultado = classes(cn(base, classe));
+      expect(resultado.has(ESQUERDA), `${arquivo}: esquerda`).toBe(true);
+      expect(resultado.has(DIREITA), `${arquivo}: direita`).toBe(true);
+    }
   });
 });

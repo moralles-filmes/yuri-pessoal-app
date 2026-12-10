@@ -61,7 +61,7 @@ export const CONTRATOS: Contrato[] = [
   { arquivo: "components/training/consistency-calendar.tsx", exige: /textoDoDiaDaConsistencia\(date, day, hoje\)/, porque: "cada dia da consistência diz o estado e \"hoje\" em palavras" },
   { arquivo: "components/training/consistency-calendar.tsx", exige: /futuro: "[^"]*ring-1 ring-inset ring-border/, porque: "o dia que ainda vai chegar tem contorno (não é um buraco no fundo)" },
   { arquivo: "components/training/consistency-calendar.tsx", exige: /<span className="sr-only">\{WEEKDAY_LABELS\[weekday\]\}<\/span>/, porque: "S S / Q Q de uma letra ganham o nome inteiro para o leitor de tela" },
-  { arquivo: "app/(app)/treinos/calendario/calendar-client.tsx", exige: /aria-label=\{textoDaColunaDaSemana\(date, hoje\)\}/, porque: "a coluna da semana tem nome com a data escrita e \"hoje\"" },
+  { arquivo: "app/(app)/treinos/calendario/calendar-client.tsx", exige: /aria-label=\{rotuloDaColunaDaSemana\(date, hoje, entradas\)\}/, porque: "a coluna da semana tem nome com a data escrita e \"hoje\"" },
   { arquivo: "app/(app)/treinos/calendario/calendar-client.tsx", exige: /\{isToday && <p className="[^"]*">Hoje<\/p>\}/, porque: "hoje em palavra na semana, em linha própria" },
   { arquivo: "app/(app)/treinos/calendario/calendar-client.tsx", exige: /aria-label=\{rotuloDeAdicionar\(date, hoje\)\}/, porque: "o botão de adicionar diz a data escrita, não ISO" },
   { arquivo: "app/(app)/treinos/calendario/calendar-client.tsx", exige: /aria-label=\{rotuloDaCelulaDoMes\(/, porque: "a célula do mês diz cada treino e o status dele" },

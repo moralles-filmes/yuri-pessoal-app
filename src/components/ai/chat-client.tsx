@@ -622,7 +622,16 @@ export function ChatView({
   const restante = MAX_CHAT_TEXT - texto.length;
 
   return (
-    <div className="flex min-h-0 flex-col gap-4">
+    <div
+      className={cn(
+        "flex min-h-0 flex-col gap-4",
+        /*
+          A6 — o tom secundário segue o fundo onde o texto é desenhado: em `/ia` ele cai direto
+          na névoa (`muted-on-fog`); no painel, sobre a sobreposição (`muted-foreground`).
+        */
+        compacto ? "[--chat-secundario:var(--muted-foreground)]" : "[--chat-secundario:var(--muted-on-fog)]",
+      )}
+    >
       {!compacto && bolhas.length > 0 && (
         <div className="flex justify-end">
           <Button variant="ghost" size="icon" aria-label="Nova conversa" disabled={enviando} onClick={novaConversa}>
@@ -670,7 +679,7 @@ export function ChatView({
                 {b.role === "user" ? "Você disse: " : "O assistente respondeu: "}
               </span>
               {b.role === "assistant" && b.especialistas && (
-                <p className="mb-2 break-words text-xs text-muted-on-fog">
+                <p className="mb-2 break-words text-xs text-(--chat-secundario)">
                   {linhaDeEspecialistas(b.especialistas)}
                 </p>
               )}
@@ -679,13 +688,13 @@ export function ChatView({
                   ? <RespostaFormatada texto={b.content} />
                   : <p className="whitespace-pre-wrap break-words">{b.content}</p>
               ) : b.status === "streaming" ? (
-                <span className="inline-flex items-center gap-2 text-muted-on-fog">
+                <span className="inline-flex items-center gap-2 text-(--chat-secundario)">
                   <Loader2 className="size-3.5 animate-spin" /> escrevendo…
                 </span>
               ) : null}
 
               {b.status === "cancelled" && (
-                <p className="mt-2 text-xs text-muted-on-fog">
+                <p className="mt-2 text-xs text-(--chat-secundario)">
                   Cancelada. O trecho recebido até aqui foi guardado.
                 </p>
               )}
@@ -748,7 +757,7 @@ export function ChatView({
       {bolhas.length === 0 && podeConversar && (
         <div className="@container pb-1">
           {!podeCruzarModulos && (
-            <p className="mb-2 text-xs text-muted-on-fog">
+            <p className="mb-2 text-xs text-(--chat-secundario)">
               {"Ligue 'Cruzar módulos' para usar os panoramas. "}<Link className="underline" href={settingsLink()}>Configurações da IA</Link>
             </p>
           )}
@@ -767,7 +776,7 @@ export function ChatView({
                   <Sparkles className="size-4 shrink-0" />
                   {a.titulo}
                 </span>
-                <span className="text-xs font-normal text-muted-foreground">{a.descricao}</span>
+                <span className="text-xs font-normal text-foreground/75">{a.descricao}</span>
               </Button>
             ))}
           </div>
@@ -812,7 +821,7 @@ export function ChatView({
             {enviando ? <Square className="size-4" /> : <Send className="size-4" />}
           </Button>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-(--chat-secundario)">
           <span id={idDoAtalho}>Enter envia · Shift+Enter quebra linha. No toque, use o botão para enviar.</span>
           {texto.length > MAX_CHAT_TEXT - 2000 && (
             <span className={cn(restante < 500 && "text-destructive")}>
@@ -820,7 +829,7 @@ export function ChatView({
             </span>
           )}
         </div>
-        <FraseDeGasto id={idDoGasto} />
+        <FraseDeGasto id={idDoGasto} className="text-(--chat-secundario)" />
       </div>
     </div>
   );

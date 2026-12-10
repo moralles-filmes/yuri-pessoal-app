@@ -111,7 +111,8 @@ export const AI_SECTIONS: readonly AiSection[] = [
  * Arredondar só na apresentação, com a precisão que o número merece.
  */
 export function formatUsd(valor: number): string {
-  return `US$ ${valor.toLocaleString("pt-BR", {
+  // U+00A0, como o `Intl` faz no real: o valor não se parte entre "US$" e o número.
+  return `US$\u00a0${valor.toLocaleString("pt-BR", {
     minimumFractionDigits: valor >= 1 ? 2 : 6,
     maximumFractionDigits: 6,
   })}`;

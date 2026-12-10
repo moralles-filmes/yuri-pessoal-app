@@ -1,6 +1,14 @@
 import { type LucideIcon } from "lucide-react";
+import type * as React from "react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  COLUNA_DO_NUMERO,
+  TAMANHO_DO_NUMERO_DO_STATCARD,
+  estiloDoNumero,
+  fonteDoNumero,
+  valorSemQuebra,
+} from "@/components/shared/numero-do-cartao";
 
 type Trend = { value: string; direction: "up" | "down" | "neutral" };
 
@@ -31,9 +39,20 @@ export function StatCard({
         {/* `min-w-0` é obrigatório: item de flex não encolhe abaixo do conteúdo
             (`min-width: auto`). Sem ele o rótulo empurrava o ícone para fora e o
             `overflow-hidden` do Card o cortava pela metade. */}
-        <div className="min-w-0 space-y-1.5">
+        <div className={cn("min-w-0 flex-1 space-y-1.5", COLUNA_DO_NUMERO)}>
           <p className="text-sm font-medium text-muted-foreground">{label}</p>
-          <p className="text-2xl font-semibold tracking-tight tabular-nums">
+          {/* O número se mede por ESTA coluna (`COLUNA_DO_NUMERO`); um contêiner de inline-size
+              não tem largura própria, por isso `flex-1`. */}
+          <p
+            data-numero-do-cartao
+            className={cn(
+              TAMANHO_DO_NUMERO_DO_STATCARD,
+              fonteDoNumero(value),
+              "font-semibold tracking-tight tabular-nums",
+              valorSemQuebra(value) && "whitespace-nowrap",
+            )}
+            style={estiloDoNumero(value) as React.CSSProperties | undefined}
+          >
             {value}
           </p>
           {(hint || trend) && (

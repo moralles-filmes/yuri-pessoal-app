@@ -70,6 +70,14 @@ export function rotuloDeDescanso(date: string, hoje: string, temDescanso: boolea
   return `${temDescanso ? "Desmarcar" : "Marcar"} descanso em ${comHoje(date, hoje)}`;
 }
 
+type EntradaDoRotulo = { entryKind: string; scheduledDate: string; status: ScheduleStatus; nome: string };
+
+/** Uma coisa planejada em palavras: "Superior A: planejado", ou "descanso" (que não tem status). */
+function parteDaEntrada(e: EntradaDoRotulo, hoje: string): string {
+  const status = statusExibido(e, hoje);
+  return status === "descanso" ? "descanso" : `${e.nome}: ${ROTULOS_DO_STATUS[status].toLowerCase()}`;
+}
+
 /**
  * A célula do mês é um botão que adiciona treino; o nome dele diz o dia, se é hoje, se está
  * fora do mês, e cada coisa planejada com o seu status — o que o chip colorido mostra.
@@ -78,16 +86,25 @@ export function rotuloDaCelulaDoMes(
   date: string,
   hoje: string,
   mes: string,
-  entradas: { entryKind: string; scheduledDate: string; status: ScheduleStatus; nome: string }[],
+  entradas: EntradaDoRotulo[],
 ): string {
   const partes = [comHoje(date, hoje)];
   if (!date.startsWith(mes)) partes.push("fora do mês");
   if (entradas.length === 0) partes.push("nada planejado");
-  for (const e of entradas) {
-    const status = statusExibido(e, hoje);
-    partes.push(status === "descanso" ? "descanso" : `${e.nome}: ${ROTULOS_DO_STATUS[status].toLowerCase()}`);
-  }
+  for (const e of entradas) partes.push(parteDaEntrada(e, hoje));
   return `${partes.join(" · ")}. Adicionar treino`;
+}
+
+/**
+ * REDESIGN-08 · A2 — o nome acessível da COLUNA da semana: o mesmo texto da célula do mês, com o
+ * nome COMPLETO de cada treino (o que a tela mostra em até duas linhas). A coluna não é botão,
+ * então não leva o sufixo ". Adicionar treino".
+ */
+export function rotuloDaColunaDaSemana(date: string, hoje: string, entradas: EntradaDoRotulo[]): string {
+  const partes = [comHoje(date, hoje)];
+  if (entradas.length === 0) partes.push("nada planejado");
+  for (const e of entradas) partes.push(parteDaEntrada(e, hoje));
+  return partes.join(" · ");
 }
 
 type EntradaComTroca = Parameters<typeof trocaDoDia>[0];

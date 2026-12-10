@@ -8,6 +8,13 @@ import {
 } from "lucide-react";
 import type * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  COLUNA_DO_NUMERO,
+  TAMANHO_DO_NUMERO_DO_INDICADOR,
+  estiloDoNumero,
+  fonteDoNumero,
+  valorSemQuebra,
+} from "@/components/shared/numero-do-cartao";
 import { abreAGaveta } from "@/lib/painel/detalhe-url";
 import { cn } from "@/lib/utils";
 
@@ -39,9 +46,13 @@ const COR_POR_SENTIDO: Record<ComparacaoDoIndicador["sentido"], string> = {
   neutro: "text-muted-foreground",
 };
 
-/** Classes literais para o CARD dos indicadores secundários no celular (menores, sem base nem comparação; a dica (i) fica). */
+/**
+ * Classes literais para o CARD dos indicadores secundários no celular (mais justos, sem base nem
+ * comparação; a dica (i) fica). O tamanho do número NÃO está aqui: ele segue a coluna do cartão
+ * (`numero-do-cartao.ts`), e uma regra por viewport o sobrescreveria.
+ */
 export const INDICADOR_PEQUENO_NO_CELULAR =
-  "max-sm:[&>div]:p-2.5 max-sm:[&_.text-2xl]:text-[0.9375rem] max-sm:[&_p.text-xs]:hidden";
+  "max-sm:[&>div]:p-2.5 max-sm:[&_p.text-xs]:hidden";
 
 const FORMATO_PCT = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 1,
@@ -132,8 +143,9 @@ export function Indicador({
           <Icone className="size-5" />
         </div>
 
-        {/* `min-w-0`: item de flex não encolhe abaixo do conteúdo, e o chip é `shrink-0`. */}
-        <div className="min-w-0 flex-1 space-y-1">
+        {/* `min-w-0`: item de flex não encolhe abaixo do conteúdo, e o chip é `shrink-0`.
+            `COLUNA_DO_NUMERO`: o número se mede por ESTA coluna, não pelo cartão nem pela viewport. */}
+        <div className={cn("min-w-0 flex-1 space-y-1", COLUNA_DO_NUMERO)}>
           {/* L3: a dica abre por toque e por teclado (`<details>` nativo, sem JS). O `title` só
               aparecia com o mouse — no celular e no teclado a dica não existia. Ela abre NO FLUXO,
               logo abaixo do rótulo: um painel por cima seria cortado pelo `overflow-hidden` do card
@@ -159,7 +171,18 @@ export function Indicador({
           </div>
 
           {typeof valor === "string" ? (
-            <p className="break-words text-2xl @[16rem]:text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.028em] tabular-nums">
+            // Dinheiro nunca quebra, nunca é cortado e nunca ganha reticências: o tamanho cai até
+            // caber (degrau da coluna + teto do valor). A máscara é mais curta e herda o tamanho.
+            <p
+              data-numero-do-cartao
+              className={cn(
+                TAMANHO_DO_NUMERO_DO_INDICADOR,
+                fonteDoNumero(valor),
+                "leading-[1.1] font-semibold tracking-[-0.028em] tabular-nums",
+                valorSemQuebra(valor) && "whitespace-nowrap",
+              )}
+              style={estiloDoNumero(valor) as React.CSSProperties | undefined}
+            >
               <span className="group-data-[ocultar=true]/olho:hidden">{valor}</span>
               <span
                 aria-hidden="true"
@@ -175,7 +198,15 @@ export function Indicador({
             </p>
           ) : "semDinheiro" in valor ? (
             // Contagem ou data: não é dinheiro, então o olho dos valores NÃO o esconde.
-            <p className="break-words text-2xl @[16rem]:text-[1.75rem] leading-[1.1] font-semibold tracking-[-0.028em] tabular-nums">
+            <p
+              data-numero-do-cartao
+              className={cn(
+                TAMANHO_DO_NUMERO_DO_INDICADOR,
+                fonteDoNumero(valor.semDinheiro),
+                "leading-[1.1] font-semibold tracking-[-0.028em] tabular-nums",
+              )}
+              style={estiloDoNumero(valor.semDinheiro) as React.CSSProperties | undefined}
+            >
               {valor.semDinheiro}
             </p>
           ) : "naoSegue" in valor ? (
