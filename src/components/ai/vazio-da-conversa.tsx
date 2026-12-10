@@ -16,7 +16,7 @@ export function VazioDaConversa() {
       icon={MessagesSquare}
       title="Como posso ajudar?"
       description="Pergunte qualquer coisa — eu consulto os módulos que você liberou."
-      className="border-0 bg-transparent py-8"
+      className="border-0 bg-transparent py-8 [&_p]:text-(--chat-secundario)"
     />
   );
 }

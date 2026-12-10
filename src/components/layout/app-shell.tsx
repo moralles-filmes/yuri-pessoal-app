@@ -6,9 +6,7 @@ import { Header } from "./header";
 import { BarraDeAcoes } from "./barra-de-acoes";
 import { FloatingAssistant } from "@/components/ai/floating-assistant";
 import type { CantoDoBotao } from "@/lib/ai/painel";
-
-export const SIDEBAR_COOKIE = "yuri:sidebar-collapsed";
-export const SIDEBAR_HIDDEN_COOKIE = "yuri:sidebar-hidden";
+import { SIDEBAR_COOKIE, SIDEBAR_HIDDEN_COOKIE } from "./sidebar-cookies";
 
 /**
  * Casca do app (autenticado): sidebar (desktop) + header + área de conteúdo.
@@ -61,7 +59,17 @@ export function AppShell({
   }, []);
 
   return (
-    <div className="flex min-h-svh pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <div
+      className="flex min-h-svh pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+      // A7 — a borda direita da sidebar, para o assistente do canto esquerdo parar a 16 px dela e
+      // não por cima de "Recolher". Os três valores são os `w-0`, `w-[4.75rem]` e `w-64` do aside.
+      // Sem transição: a do aside é de `width`, e uma no botão trocaria a da mola (`PRESSAO`).
+      style={
+        {
+          "--largura-da-sidebar": hidden ? "0px" : collapsed ? "4.75rem" : "16rem",
+        } as React.CSSProperties
+      }
+    >
       {/*
         PRIMEIRO elemento focável do documento, e por isso fora da ordem visual: no DOM a
         sidebar vem antes do Header, então quem navega por teclado atravessava os 20 links

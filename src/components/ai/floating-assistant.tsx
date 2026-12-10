@@ -126,7 +126,11 @@ export function FloatingAssistant({
             "lg:fixed lg:bottom-4 lg:z-40 lg:size-12",
             "inline-flex items-center justify-center",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            canto === "direita" ? "lg:right-4" : "lg:left-4",
+            // A7: o canto esquerdo parte da borda direita da sidebar (`--largura-da-sidebar`, publicada
+            // pela casca), 16 px adiante; o direito não muda.
+            canto === "direita"
+              ? "lg:right-4"
+              : "lg:left-[calc(env(safe-area-inset-left,0px)+var(--largura-da-sidebar,0px)+1rem)]",
           )}
         >
           <Sparkles className="size-5 text-nav-ativo-ink" />
@@ -149,7 +153,7 @@ export function FloatingAssistant({
       {montado && (
         // `contents`: este <div> só carrega as variáveis do indicador; como filho da barra, sem
         // isto viraria um item vazio da linha flex e somaria um `gap`.
-        <div className={canto === "esquerda" ? "contents [--assistente-esquerda:1rem] [--assistente-direita:auto]" : "contents [--assistente-esquerda:auto] [--assistente-direita:1rem]"}>
+        <div className={canto === "esquerda" ? "contents [--assistente-esquerda:calc(env(safe-area-inset-left,0px)+var(--largura-da-sidebar,0px)+1rem)] [--assistente-direita:auto]" : "contents [--assistente-esquerda:auto] [--assistente-direita:1rem]"}>
         <Painel
           aberto={estado.aberto}
           onOpenChange={(v) => despachar({ tipo: v ? "abriu" : "fechou" })}

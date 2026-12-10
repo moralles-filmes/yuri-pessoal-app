@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   dataPorExtenso,
   rotuloDaCelulaDoMes,
+  rotuloDaColunaDaSemana,
   rotuloDeAdicionar,
   rotuloDeDescanso,
   statusExibido,
@@ -16,6 +17,7 @@ import {
 import { textoDoDiaDaConsistencia } from "./rotulos-da-consistencia";
 import { rotuloDoChipDeSerie } from "./session/rotulos-da-sessao";
 import type { ConsistencyDay } from "@/lib/training/dashboards";
+import { termosProibidosEm, VOCABULARIO_DE_COBRANCA } from "@/lib/tone/vocabulary";
 
 const HOJE = "2026-10-11";
 const treino = (scheduledDate: string, status: "planejado" | "concluido" | "nao_realizado" = "planejado") => ({
@@ -123,5 +125,33 @@ describe("troca do treino do dia no calendário", () => {
   it("sem troca, o nome é o planejado e não há texto de troca", () => {
     expect(nomeNoCalendario(base)).toBe("Peito");
     expect(textoDaTroca(base)).toBeNull();
+  });
+});
+
+describe("coluna da semana: o nome acessível diz cada coisa planejada", () => {
+  it("sem entradas: data, hoje e 'nada planejado', sem sufixo de botão", () => {
+    expect(rotuloDaColunaDaSemana(HOJE, HOJE, [])).toBe(
+      "Domingo, 11 de outubro de 2026 (hoje) · nada planejado",
+    );
+  });
+
+  const quatro = [
+    { ...treino("2026-10-12"), nome: "Superior A" },
+    { ...treino("2026-10-12", "concluido"), nome: "Inferior B (no lugar de Peito)" },
+    { ...treino("2026-10-01"), nome: "Costas" },
+    { ...descanso("2026-10-12"), nome: "Descanso" },
+  ];
+
+  it("lista as quatro: treino como 'nome: status', descanso como 'descanso'", () => {
+    expect(rotuloDaColunaDaSemana("2026-10-12", HOJE, quatro)).toBe(
+      "Segunda-feira, 12 de outubro de 2026 · " +
+        "Superior A: planejado · Inferior B (no lugar de Peito): concluído · Costas: atrasado · descanso",
+    );
+  });
+
+  it("não é botão (sem 'Adicionar treino') e não usa vocabulário de cobrança", () => {
+    const texto = rotuloDaColunaDaSemana("2026-10-12", HOJE, quatro);
+    expect(texto).not.toMatch(/Adicionar treino/);
+    expect(termosProibidosEm(texto, VOCABULARIO_DE_COBRANCA)).toEqual([]);
   });
 });

@@ -182,7 +182,7 @@ export function TrainingLocationsClient({ locations }: { locations: TrainingLoca
                         .join(" · ")}
                 </p>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-1.5">
+              <div className="flex min-w-0 flex-wrap gap-1.5">
                 {!location.isDefault && (
                   <Button
                     variant="ghost"

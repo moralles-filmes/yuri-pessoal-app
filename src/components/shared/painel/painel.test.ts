@@ -251,7 +251,9 @@ describe("conferência visual e revisão final (04-A) — o indicador", () => {
   it("rótulo e valor quebram linha em vez de cortar (o dinheiro nunca é truncado)", () => {
     expect(fonteIndicador).not.toMatch(/className="[^"]*truncate[^"]*text-2xl/);
     expect(fonteIndicador).not.toMatch(/className="min-w-0 truncate text-sm/);
-    expect(fonteIndicador).toMatch(/text-2xl[^"]*break-words|break-words[^"]*text-2xl/);
+    // 08-A1: o número não quebra nem corta — o tamanho cai até caber (numero-do-cartao.test.ts).
+    expect(fonteIndicador).toContain("data-numero-do-cartao");
+    expect(fonteIndicador).not.toMatch(/<p\b[^>]*data-numero-do-cartao[^>]*break-words/);
   });
 
   it("o detalhe com valor em dinheiro também some com o olho", () => {
@@ -342,7 +344,10 @@ describe("09-D T2 - indicador em vidro", () => {
   const quadrado = /<div\s+aria-hidden="true"\s+className=\{cn\(([\s\S]*?)\)\}/.exec(fonte)?.[1] ?? "";
   const mapaDeChips = /const CHIP_POR_TOM[\s\S]*?\n\};/.exec(fonte)?.[0] ?? "";
   const paragrafos = [...fonte.matchAll(/<p\s+className="([^"]*)"/g)].map((m) => m[1]);
-  const doNumero = paragrafos.filter((c) => c.includes("text-2xl"));
+  // 08-A1: o `<p>` do número tem `className={cn(...)}` (escada + tamanho por valor), não string.
+  const doNumero = [...fonte.matchAll(/<p\s+data-numero-do-cartao\s+className=\{cn\(([\s\S]*?)\)\}/g)].map(
+    (m) => m[1],
+  );
   const dosEstados = paragrafos.filter(
     (c) => c.includes("border-dashed") || c.includes("italic") || /^text-sm text-muted-foreground$/.test(c),
   );
@@ -369,14 +374,14 @@ describe("09-D T2 - indicador em vidro", () => {
   it("os dois parágrafos de número (string e semDinheiro) têm o degrau por contêiner", () => {
     for (const classes of doNumero) {
       for (const parte of [
-        "text-2xl",
-        "@[16rem]:text-[1.75rem]",
+        "TAMANHO_DO_NUMERO_DO_INDICADOR",
+        "fonteDoNumero(",
         "tracking-[-0.028em]",
         "tabular-nums",
-        "break-words",
       ]) {
         expect(classes, parte).toContain(parte);
       }
+      expect(classes).not.toContain("break-words");
     }
   });
 
@@ -385,7 +390,8 @@ describe("09-D T2 - indicador em vidro", () => {
       expect(classes).not.toContain("1.75rem");
       expect(classes).toContain("text-sm");
     }
-    expect(fonte.match(/1\.75rem/g)).toHaveLength(2);
+    // 08-A1: o 28 px mora na escada de `numero-do-cartao.ts`, não mais no `indicador.tsx`.
+    expect(fonte).not.toContain("1.75rem");
   });
 
   it("a comparação segue o significado: cor por sentido, seta e palavra", () => {
@@ -394,8 +400,9 @@ describe("09-D T2 - indicador em vidro", () => {
     expect(fonte).toContain("<variacao.Seta");
   });
 
-  it("o celular continua vencendo no número pequeno dos secundários", () => {
-    expect(fonte).toContain("[&_.text-2xl]");
+  it("os secundários no celular só mudam padding e linhas; o número segue a coluna (08-A1)", () => {
+    expect(fonte).toContain("max-sm:[&>div]:p-2.5");
+    expect(fonte).not.toContain("[&_.text-2xl]");
   });
 });
 
@@ -521,7 +528,7 @@ describe("09-D T4 - StatCard e PageHeader em vidro", () => {
 
   const conteudo = /<CardContent className="([^"]*)"/.exec(stat)?.[1] ?? "";
   const quadradoStat = /<div className="(hidden size-10[^"]*)"/.exec(stat)?.[1] ?? "";
-  const numero = /<p className="([^"]*\btext-2xl\b[^"]*)"/.exec(stat)?.[1] ?? "";
+  const numero = /<p\s+data-numero-do-cartao\s+className=\{cn\(([\s\S]*?)\)\}/.exec(stat)?.[1] ?? "";
   const h1 = /<h1 className="([^"]*)"/.exec(header)?.[1] ?? "";
   const descricao = /<p className="([^"]*)"/.exec(header)?.[1] ?? "";
   const props = /\{\s*title,\s*description,\s*children,\s*className,\s*\}/.exec(header)?.[0] ?? "";
@@ -559,9 +566,10 @@ describe("09-D T4 - StatCard e PageHeader em vidro", () => {
     expect(stat).toMatch(/direction === "up" && "text-success-ink"/);
   });
 
-  it("StatCard: o número continua text-2xl e tabular-nums", () => {
-    expect(numero.split(/\s+/)).toContain("text-2xl");
-    expect(numero.split(/\s+/)).toContain("tabular-nums");
+  it("StatCard: o número segue a coluna do cartão (escada) e continua tabular-nums", () => {
+    expect(numero).toContain("TAMANHO_DO_NUMERO_DO_STATCARD");
+    expect(numero).not.toContain("text-2xl");
+    expect(numero).toContain("tabular-nums");
   });
 
   it("PageHeader: o <h1> tem 26 px no celular, 32 px de sm, negrito, tracking e quebra palavra", () => {

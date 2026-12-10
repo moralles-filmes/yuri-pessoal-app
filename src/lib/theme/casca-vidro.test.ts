@@ -273,7 +273,14 @@ describe("09-C · botão do assistente", () => {
   it("o canto escolhe só o lado", () => {
     expect(ramos, 'ramo `canto === "direita" ? "…" : "…"`').not.toBeNull();
     expect(tem(ramos?.[1] ?? "", "lg:right-4")).toBe(true);
-    expect(tem(ramos?.[2] ?? "", "lg:left-4")).toBe(true);
+    // A7: o canto esquerdo parte da borda direita da sidebar (`--largura-da-sidebar`), não da janela.
+    expect(
+      tem(
+        ramos?.[2] ?? "",
+        "lg:left-[calc(env(safe-area-inset-left,0px)+var(--largura-da-sidebar,0px)+1rem)]",
+      ),
+    ).toBe(true);
+    expect(tem(ramos?.[2] ?? "", "lg:left-4")).toBe(false);
     expect(tem(ramos?.[1] ?? "", "lg:left-4")).toBe(false);
     expect(tem(ramos?.[2] ?? "", "lg:right-4")).toBe(false);
   });

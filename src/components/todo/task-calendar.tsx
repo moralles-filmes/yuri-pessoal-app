@@ -19,13 +19,14 @@ import {
   PointerSensor,
   TouchSensor,
   pointerWithin,
+  rectIntersection,
   useDraggable,
   useDroppable,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,14 @@ import { WEEKDAY_SHORT, TODO_PRIORITY_FLAG } from "@/lib/todo/constants";
 import { effectiveStatus } from "@/lib/todo/status";
 import { addDaysIso, weekdayOf } from "@/lib/todo/recurrence";
 import type { TodoTask } from "@/lib/todo/types";
+import { ACESSIBILIDADE_DO_ARRASTAR } from "@/components/shared/anuncios-de-arrastar";
+
+/**
+ * Colisão do arraste. `pointerWithin` só existe com ponteiro (mouse/toque) e devolve `[]` pelo
+ * teclado, que não tem coordenadas de ponteiro: sem este caminho o item anda e soltar não faz nada.
+ */
+const deteccaoDeColisao: CollisionDetection = (args) =>
+  args.pointerCoordinates ? pointerWithin(args) : rectIntersection(args);
 
 /** Todos os dias da grade do mês (começa no domingo, 6 semanas fixas). */
 function monthGrid(year: number, month: number): string[] {
@@ -70,7 +79,7 @@ export function TaskCalendar({
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor),
   );
 
   // Agrupa por data programada (uma passada) — evita filtrar 42 vezes a lista inteira.
@@ -123,7 +132,12 @@ export function TaskCalendar({
         </div>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragEnd={handleDragEnd}>
+      <DndContext
+        accessibility={ACESSIBILIDADE_DO_ARRASTAR}
+        sensors={sensors}
+        collisionDetection={deteccaoDeColisao}
+        onDragEnd={handleDragEnd}
+      >
         <div className="overflow-x-auto">
           <div className="min-w-[42rem]">
             <div className="grid grid-cols-7 gap-px">

@@ -604,7 +604,7 @@ describe("09-F · T5 · superfícies de Treinos e Dieta", () => {
       "planejado", "hoje", "atrasado", "concluido", "nao_realizado", "reagendado", "cancelado", "descanso",
     ]);
     expect(new Set(valores.map((v) => v[1])).size, "oito tratamentos distintos").toBe(8);
-    expect(mapa).toMatch(/hoje:\s*"border-primary\/50 bg-primary\/10"/);
+    expect(mapa).toMatch(/hoje:\s*"border-primary\/75 bg-primary\/10"/);
     expect(mapa).toMatch(/cancelado:[^\n]*line-through/);
     expect(mapa).toMatch(/descanso:\s*"border-dashed/);
     // O estado não fica só na cor: ícone por estado e rótulo em texto continuam.
@@ -651,7 +651,7 @@ describe("09-F · T5 · superfícies de Treinos e Dieta", () => {
   it("estados que ficam depois da constante: seleção, descanso concluído e hover", () => {
     const hist = fonteSemComentarios(path.join(RAIZ, `${T}historico/history-client.tsx`));
     // Seleção: a borda continua; a caixa marcada (checked) já diz o estado em forma.
-    expect(hist).toMatch(/selected && "border-primary\/60",/);
+    expect(hist).toMatch(/selected && "border-primary",/);
     expect(hist).toMatch(/checked=\{selected\}/);
     expect(hist).toMatch(/hover:border-primary\/50/);
     for (const rel of [`${T}exercicios/exercises-client.tsx`, `${T}treinos/workouts-client.tsx`]) {
@@ -1108,7 +1108,7 @@ describe("09-F · T8 · últimos textos na névoa vistos no navegador", () => {
   });
   it("o convite aos panoramas do chat em muted-on-fog", () => {
     const f = fonteSemComentarios(path.join(raiz, "src/components/ai/chat-client.tsx"));
-    expect(f).toMatch(/<p className="mb-2 text-xs text-muted-on-fog">\s*\{"Ligue/);
+    expect(f).toMatch(/<p className="mb-2 text-xs text-\(--chat-secundario\)">\s*\{"Ligue/);
   });
 });
 

@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   useDraggable,
   useDroppable,
@@ -66,10 +67,10 @@ import {
   ROTULOS_DO_STATUS,
   nomeNoCalendario,
   rotuloDaCelulaDoMes,
+  rotuloDaColunaDaSemana,
   rotuloDeAdicionar,
   rotuloDeDescanso,
   statusExibido,
-  textoDaColunaDaSemana,
   textoDaTroca,
   type StatusExibido,
 } from "@/components/training/rotulos-do-calendario";
@@ -96,6 +97,7 @@ import {
   toggleRestDay,
 } from "@/lib/actions/training-schedule";
 import { mensagemDaAction } from "@/lib/forms/mensagem-da-action";
+import { ACESSIBILIDADE_DO_ARRASTAR } from "@/components/shared/anuncios-de-arrastar";
 
 // ⛔ objeto literal escrito ali mesmo — o compilador o lê estaticamente (regra 4 do carregamento sob demanda)
 const NewEntryDialog = dynamic(
@@ -127,7 +129,7 @@ const VIEW_LABELS: Record<View, string> = {
 
 const STATUS_STYLES: Record<StatusExibido, string> = {
   planejado: MATERIAL_LADRILHO,
-  hoje: "border-primary/50 bg-primary/10",
+  hoje: "border-primary/75 bg-primary/10",
   atrasado: "border-destructive/40 bg-destructive/5",
   concluido: "border-emerald-500/40 bg-emerald-500/10",
   nao_realizado: "border-muted bg-muted/60 opacity-80",
@@ -198,7 +200,10 @@ export function CalendarClient({
   const chaveGerar = useChaveDeAbertura(generateOpen);
   const chaveDuplicar = useChaveDeAbertura(duplicateOpen);
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor),
+  );
 
   function setParam(key: string, value: string | null) {
     const params = new URLSearchParams(searchParams.toString());
@@ -377,7 +382,11 @@ export function CalendarClient({
         </p>
       )}
 
-      <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+      <DndContext
+        accessibility={ACESSIBILIDADE_DO_ARRASTAR}
+        sensors={sensors}
+        onDragEnd={handleDragEnd}
+      >
         {view === "semana" && (
           <WeekView
             week={week}
@@ -514,6 +523,12 @@ function WeekView({
           isPast={day.isPast}
           hasRest={day.hasRest}
           label={`${WEEKDAY_SHORT_LABELS[day.weekday]} ${shortDate(day.date)}`}
+          entradas={day.entries.map((entry) => ({
+            ...entry,
+            nome: textoDaTroca(entry)
+              ? `${nomeNoCalendario(entry)} (${textoDaTroca(entry)})`
+              : nomeNoCalendario(entry),
+          }))}
           onAdd={() => onAdd(day.date)}
           onRest={() => onRest(day.date)}
         >
@@ -539,6 +554,7 @@ function DayColumn({
   isPast,
   hasRest,
   label,
+  entradas,
   onAdd,
   onRest,
   children,
@@ -549,6 +565,7 @@ function DayColumn({
   isPast: boolean;
   hasRest: boolean;
   label: string;
+  entradas: Parameters<typeof rotuloDaColunaDaSemana>[2];
   onAdd: () => void;
   onRest: () => void;
   children: React.ReactNode;
@@ -559,11 +576,11 @@ function DayColumn({
     <div
       ref={setNodeRef}
       role="group"
-      aria-label={textoDaColunaDaSemana(date, hoje)}
+      aria-label={rotuloDaColunaDaSemana(date, hoje, entradas)}
       aria-current={isToday ? "date" : undefined}
       className={cn(
         "flex min-h-32 flex-col gap-1.5 rounded-xl border p-2 transition-colors",
-        isToday && "border-primary/50 bg-primary/5",
+        isToday && "border-primary bg-primary/5",
         isPast && !isToday && "bg-muted/30",
         isOver && "border-primary bg-primary/10 ring-2 ring-primary/30",
       )}
@@ -626,17 +643,22 @@ function DraggableEntry({
 
   if (entry.entryKind === "descanso") {
     return (
-      <div className="flex items-center gap-1.5 rounded-lg border border-dashed p-2 text-xs text-muted-on-fog">
-        <Moon className="size-3.5 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{entry.title ?? "Descanso"}</span>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label="Remover marcação de descanso"
-          className="rounded p-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <X className="size-3" />
-        </button>
+      <div className="rounded-lg border border-dashed p-2 text-xs text-muted-on-fog">
+        {/* A2: lua e remover numa linha própria; o nome vem abaixo, em largura cheia. */}
+        <div className="flex items-center justify-between gap-1">
+          <Moon aria-hidden className="size-3.5 shrink-0" />
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label="Remover marcação de descanso"
+            className="rounded p-0.5 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="size-3" />
+          </button>
+        </div>
+        <div className="min-w-0">
+          <span className="line-clamp-2 break-words">{entry.title ?? "Descanso"}</span>
+        </div>
       </div>
     );
   }
@@ -653,36 +675,18 @@ function DraggableEntry({
         isDragging && "z-20 opacity-90 shadow-lg",
       )}
     >
-      <div className="flex items-start gap-1">
+      {/* A2: alça e menu numa linha própria; o nome, abaixo, em largura cheia da entrada. A 1280 px
+          a coluna tem ~95 px e, dividindo a linha com os dois botões, o nome tinha 19 px. */}
+      <div className="flex items-center justify-between gap-1">
         <button
           type="button"
           {...attributes}
           {...listeners}
           aria-label={`Arrastar ${entry.workoutName ?? "treino"} para outro dia`}
-          className="mt-0.5 shrink-0 cursor-grab touch-none rounded text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          className="shrink-0 cursor-grab touch-none rounded text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
         >
           <GripVertical className="size-3.5" />
         </button>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">{nomeNoCalendario(entry)}</p>
-          {textoDaTroca(entry) && (
-            <p className="text-[10px] text-muted-foreground">{textoDaTroca(entry)}</p>
-          )}
-          {entry.plannedTime && (
-            <p className="text-[10px] text-muted-foreground">{entry.plannedTime.slice(0, 5)}</p>
-          )}
-          {entry.originalDate && (
-            <p className="text-[10px] text-muted-foreground">
-              era {shortDate(entry.originalDate)}
-            </p>
-          )}
-          {derived !== "planejado" && (
-            <Badge variant="secondary" className="mt-1 text-[9px]">
-              {ROTULOS_DO_STATUS[derived]}
-            </Badge>
-          )}
-        </div>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -708,6 +712,26 @@ function DraggableEntry({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
+
+      <div className="min-w-0">
+        <p className="line-clamp-2 break-words font-medium">{nomeNoCalendario(entry)}</p>
+        {textoDaTroca(entry) && (
+          <p className="text-[10px] text-muted-foreground">{textoDaTroca(entry)}</p>
+        )}
+        {entry.plannedTime && (
+          <p className="text-[10px] text-muted-foreground">{entry.plannedTime.slice(0, 5)}</p>
+        )}
+        {entry.originalDate && (
+          <p className="text-[10px] text-muted-foreground">
+            era {shortDate(entry.originalDate)}
+          </p>
+        )}
+        {derived !== "planejado" && (
+          <Badge variant="secondary" className="mt-1 h-auto max-w-full whitespace-normal text-[9px]">
+            {ROTULOS_DO_STATUS[derived]}
+          </Badge>
+        )}
       </div>
     </div>
   );
@@ -758,7 +782,7 @@ function MonthView({
                 className={cn(
                   "flex min-h-20 flex-col items-start gap-1 rounded-lg border p-1.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   outside && "opacity-40",
-                  date === hoje && "border-primary/50 bg-primary/5",
+                  date === hoje && "border-primary bg-primary/5",
                 )}
                 aria-current={date === hoje ? "date" : undefined}
                 aria-label={rotuloDaCelulaDoMes(
@@ -785,12 +809,12 @@ function MonthView({
                       key={entry.id}
                       title={ROTULOS_DO_STATUS[status]}
                       className={cn(
-                        "flex w-full items-center gap-0.5 truncate rounded border px-1 py-0.5 text-[10px]",
+                        "flex w-full items-start gap-0.5 rounded border px-1 py-0.5 text-[10px]",
                         STATUS_STYLES[status],
                       )}
                     >
-                      {Icone && <Icone aria-hidden className="size-2.5 shrink-0" />}
-                      <span className="truncate">
+                      {Icone && <Icone aria-hidden className="mt-0.5 size-2.5 shrink-0" />}
+                      <span className="min-w-0 line-clamp-2 break-words">
                         {entry.entryKind === "descanso" ? "Descanso" : nomeNoCalendario(entry)}
                       </span>
                     </span>
