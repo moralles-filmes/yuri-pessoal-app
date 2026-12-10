@@ -217,16 +217,19 @@ describe("R3 — todo ponto de arraste tem alternativa por teclado (`KeyboardSen
   // `pointerWithin` devolve `[]` sem coordenadas de ponteiro, e um `KeyboardEvent` não as tem: o item
   // anda, mas `over` fica nulo e soltar não faz nada, em silêncio. Quem usa `pointerWithin` precisa de
   // um caminho sem ponteiro, por retângulo.
-  it("`collisionDetection` com `pointerWithin` tem caminho sem ponteiro (retângulo)", () => {
-    const semCaminho = usuarios
-      .filter(({ codigo }) => /collisionDetection=\{[^}]*\bpointerWithin\b/.test(codigo))
-      .filter(({ codigo }) => {
-        const corpo = corpoDoUseSensors(codigo) ?? "";
-        if (!/useSensor\(\s*KeyboardSensor\b/.test(corpo)) return false;
-        const temPonteiro = /\bpointerCoordinates\b/.test(codigo);
-        const temRetangulo = /\b(?:rectIntersection|closestCenter|closestCorners)\(/.test(codigo);
-        return !(temPonteiro && temRetangulo);
-      })
+  it("quem usa `pointerWithin` tem caminho sem ponteiro (retângulo)", () => {
+    // O arquivo passa a colisão por uma constante (`deteccaoDeColisao`), então o filtro olha o USO de
+    // `pointerWithin` (chamada ou referência) fora das linhas de `import`, não a prop do `DndContext`.
+    const semImports = (codigo: string) => codigo.replace(/^import[\s\S]*?from\s+["'][^"']+["'];?$/gm, "");
+    const comPointerWithin = usuarios.filter(({ codigo }) => /\bpointerWithin\b/.test(semImports(codigo)));
+    expect(comPointerWithin.length, "a varredura não achou quem usa pointerWithin (anti-tautologia)").toBeGreaterThanOrEqual(2);
+    const semCaminho = comPointerWithin
+      .filter(
+        ({ codigo }) =>
+          !/\bpointerCoordinates\s*\?\s*pointerWithin\(\s*\w+\s*\)\s*:\s*(?:rectIntersection|closestCenter|closestCorners)\(/.test(
+            codigo,
+          ),
+      )
       .map(({ abs }) => rel(abs));
     expect(
       semCaminho,

@@ -643,18 +643,18 @@ e `2c6ae4e` (defeitos achados na regressão). Sem migration e sem dependência n
 
 ### Testes e orçamento
 
-| | Antes do redesign (`AUDITORIA.md` §1) | Antes do vidro (base `2fa0e01`) | Início desta etapa (`66ccda2`) | Agora (`2c6ae4e`) |
+| | Antes do redesign (`AUDITORIA.md` §1) | Antes do vidro (base `2fa0e01`) | Início desta etapa (`66ccda2`) | Agora (ponta do ramo) |
 | --- | --- | --- | --- | --- |
-| Testes | 3.738 (185 arquivos) | 8.285 (368 arquivos) | 9.535 (417 arquivos) | **9.687 (425 arquivos)** |
+| Testes | 3.738 (185 arquivos) | 8.285 (368 arquivos) | 9.535 (417 arquivos) | **9.696 (426 arquivos)** |
 | Mediana de JS gz | 213,9 KB | 203,0 KB | 204,4 KB | **205,1 KB** |
-| Rota mais pesada | 281,6 KB (`/(app)/configuracoes`) | 226,4 KB (`/(app)/todo`) | 228,2 KB (`/(app)/todo`) | **228,8 KB (`/(app)/todo`)** |
+| Rota mais pesada | 281,6 KB (`/(app)/configuracoes`) | 226,4 KB (`/(app)/todo`) | 228,2 KB (`/(app)/todo`) | **229,0 KB (`/(app)/todo`)** |
 | Rotas | 68 | 71 | 71 | **71** |
 | Rotas com teto próprio | 1 | 0 | 0 | **0** |
 | Rotas acima de 250 KB | 0 | 0 | 0 | **0** |
 
 `test:run`, `lint`, `tsc`, `build` e `perf:bundle`: saída 0 nos cinco, na ponta. Esta etapa custou
-**+0,7 KB** na mediana e **+0,6 KB** na rota mais pesada, sobre a base de início. Desde o redesign a
-mediana caiu 8,8 KB e a rota mais pesada, 52,8 KB; o teto de 285 KB deixou de existir.
+**+0,7 KB** na mediana e **+0,8 KB** na rota mais pesada, sobre a base de início. Desde o redesign a
+mediana caiu 8,8 KB e a rota mais pesada, 52,6 KB; o teto de 285 KB deixou de existir.
 
 ### Achados A1 a A8 (antes e depois)
 
@@ -784,8 +784,21 @@ cada item).
 ### Pendências
 
 - Contraste sistêmico dos pares acima (migrar para os tokens `*-ink`).
-- Os anúncios do dnd-kit ao leitor de tela saem em inglês.
 - O X da gaveta direita pode ficar sob o entalhe na paisagem do iPhone.
+
+### Revisão final do ramo
+
+Uma revisão independente do ramo inteiro achou um Important e três Minor, corrigidos numa onda só:
+
+- **A máscara do olho vazava a ordem de grandeza** (regressão desta etapa): o teto por valor é
+  calculado sobre o valor real, e a máscara `R$ ••••` herdava o tamanho, saindo menor quanto mais
+  dígitos o valor escondido tivesse. Com o olho fechado o tamanho agora é SÓ o degrau. Medido no
+  build de produção a 390 px: olho aberto, colunas de 86 px a 13,9 px (teto); olho fechado, as
+  quatro a 16 px (o degrau), seja qual for o valor.
+- O teste da R3 voltou a proteger (estava vazio), comentários falsos sobre o chip "hoje" foram
+  corrigidos e o teste do número não escreve mais valor em dinheiro.
+- **Anúncios do arrastar em pt-BR**, sem ler o id do item (`anuncios-de-arrastar.ts`, nos quatro
+  `DndContext`). Antes, o leitor de tela anunciava em inglês e lia o uuid.
 
 ### Ficam como estão (D87)
 

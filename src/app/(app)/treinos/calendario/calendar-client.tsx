@@ -97,6 +97,7 @@ import {
   toggleRestDay,
 } from "@/lib/actions/training-schedule";
 import { mensagemDaAction } from "@/lib/forms/mensagem-da-action";
+import { ACESSIBILIDADE_DO_ARRASTAR } from "@/components/shared/anuncios-de-arrastar";
 
 // ⛔ objeto literal escrito ali mesmo — o compilador o lê estaticamente (regra 4 do carregamento sob demanda)
 const NewEntryDialog = dynamic(
@@ -381,7 +382,11 @@ export function CalendarClient({
         </p>
       )}
 
-      <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+      <DndContext
+        accessibility={ACESSIBILIDADE_DO_ARRASTAR}
+        sensors={sensors}
+        onDragEnd={handleDragEnd}
+      >
         {view === "semana" && (
           <WeekView
             week={week}

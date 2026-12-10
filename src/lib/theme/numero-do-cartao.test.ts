@@ -150,14 +150,14 @@ describe("A1 · larguraEmDoValor (tabela medida, Inter 600 tnum)", () => {
   });
 
   it("a máscara do olho é mais curta que qualquer valor em dinheiro", () => {
-    expect(larguraEmDoValor("R$ ••••")).toBeLessThan(larguraEmDoValor("R$ 0,00"));
+    expect(larguraEmDoValor("R$ ••••")).toBeLessThan(larguraEmDoValor(formatCurrency(0)));
   });
 });
 
 describe("A1 · valorSemQuebra", () => {
   it("dinheiro do Intl (espaço inseparável), contagem e data não têm espaço comum", () => {
     expect(valorSemQuebra(piorCaso(8))).toBe(true);
-    expect(valorSemQuebra("R$ 1,00")).toBe(true);
+    expect(valorSemQuebra(piorCaso(1))).toBe(true);
     expect(valorSemQuebra("3/5")).toBe(true);
     expect(valorSemQuebra("15/12/2026")).toBe(true);
   });
@@ -244,8 +244,26 @@ describe("A1 · Indicador (varredura da fonte)", () => {
     expect(semDinheiro).not.toContain("whitespace-nowrap");
   });
 
-  it("a máscara `R$ ••••` fica dentro do parágrafo do número (herda o tamanho)", () => {
+  it("a máscara `R$ ••••` fica dentro do parágrafo do número", () => {
     expect(dinheiro).toContain("R$ ••••");
+  });
+
+  it("com o olho fechado o tamanho é SÓ o degrau: o teto do valor escondido não vaza pela máscara", () => {
+    // O teto é calculado sobre o valor REAL; a máscara fixa herdava esse teto e saía menor quanto
+    // mais dígitos o valor escondido tinha — a ordem de grandeza aparecia pelo tamanho da fonte.
+    expect(dinheiro).toContain("fonteDoNumero(valor)");
+    expect(dinheiro).toContain("group-data-[ocultar=true]/olho:[font-size:var(--degrau)]");
+  });
+
+  it("a variante do olho fechado sobrevive ao `cn()` junto com o teto (grupos distintos do tailwind-merge)", async () => {
+    const { cn } = await import("@/lib/utils");
+    const resultado = cn(
+      TAMANHO_DO_NUMERO_DO_INDICADOR,
+      FONTE_DO_NUMERO_COM_TETO,
+      "group-data-[ocultar=true]/olho:[font-size:var(--degrau)]",
+    ).split(/\s+/);
+    expect(resultado).toContain(FONTE_DO_NUMERO_COM_TETO);
+    expect(resultado).toContain("group-data-[ocultar=true]/olho:[font-size:var(--degrau)]");
   });
 
   it("INDICADOR_PEQUENO_NO_CELULAR não muda mais o tamanho do texto", () => {

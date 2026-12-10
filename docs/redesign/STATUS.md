@@ -82,13 +82,13 @@ três fluxos (Lançar, busca, assistente). **Defeitos achados e corrigidos (`2c6
 estourando a 390 px em `/treinos/hoje` · R2 sessão ao vivo sem `h1` · R3 arrastar pelo teclado inerte nos
 calendários de Treinos e do TO-DO e no quadro · R4 Esc deixando o foco no `body`.
 
-**Provado na ponta (`2c6ae4e`):** `test:run` **425 arquivos / 9.687 testes** · `lint` · `tsc` · `build` ·
-`perf:bundle` (mediana **205,1 KB**, máximo **228,8 KB** em `/(app)/todo`, **71 rotas**, todas ≤ 250 KB, nenhuma
+**Provado na ponta do ramo:** `test:run` **426 arquivos / 9.696 testes** · `lint` · `tsc` · `build` ·
+`perf:bundle` (mediana **205,1 KB**, máximo **229,0 KB** em `/(app)/todo`, **71 rotas**, todas ≤ 250 KB, nenhuma
 com teto próprio). Na base de início (`66ccda2`): 417 / 9.535, 204,4 KB, 228,2 KB.
 
 **Pendências declaradas:** contraste sistêmico (34 pares abaixo de AA fora dos testes, sobretudo a paleta
 `text-{amber,emerald,sky}-600 dark:-400`; o remédio é migrar para os tokens `*-ink`, fica fora desta etapa) ·
-anúncios do dnd-kit ao leitor de tela em inglês · o X da gaveta direita pode ficar sob o entalhe na paisagem ·
+o X da gaveta direita pode ficar sob o entalhe na paisagem ·
 **não verificado:** o fluxo `/treinos/preparar` → sessão → `/revisar` com desfecho (há uma sessão do dono em
 andamento, que não foi tocada) e o iPhone real. **Ficam como estão (D87):** o header sobre foto clara no escuro,
 `DIVIDA_NA_NEVOA` e os cerca de 72 px que a sessão de treino perde no celular.

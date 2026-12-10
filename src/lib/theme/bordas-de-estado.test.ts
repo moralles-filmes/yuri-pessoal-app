@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { ROTULOS_DO_STATUS } from "@/components/training/rotulos-do-calendario";
 import { compor, contraste, lerCor } from "./contraste";
 import { claro, escuro, SRC, semComentarios } from "./ler-tokens";
 
@@ -188,16 +189,18 @@ describe("Tarefa 3 · bordas de estado a 3:1", () => {
 /**
  * O CHIP `hoje` (STATUS_STYLES.hoje, bg-primary/10) fica REGISTRADO abaixo de 3:1 no tema claro
  * (a /75: 2,23:1 claro · 2,93:1 escuro, no pior ponto; mesmo a border-primary pleno só daria
- * 2,89:1 no claro, porque a borda é o mesmo azul do fundo). Aceito de propósito: uma entrada com
- * status "hoje" só existe dentro da coluna/célula de hoje — cuja borda passa de 3:1 — e na
- * semana a coluna ainda leva o selo de texto "Hoje". A borda do chip NÃO é a única portadora.
+ * 2,89:1 no claro, porque a borda é o mesmo azul do fundo). Aceito de propósito: a borda do chip
+ * NÃO é a única portadora do estado. A redundância real é o TEXTO "Hoje": o selo da coluna de hoje
+ * na semana, o rótulo do status no chip da semana e na lista (ROTULOS_DO_STATUS.hoje) e o título
+ * (`title`) do chip do mês. O chip também aparece na lista, fora da coluna/célula de hoje, mas
+ * ali o texto "Hoje" está escrito ao lado dele.
  */
 describe("Tarefa 3 · chip de status `hoje` (registrado abaixo de 3:1, redundante)", () => {
   it("o alfa da classe é 0,75 (a régua da 09-F)", () => {
     expect(ALFA.chipHoje).toBe(0.75);
   });
 
-  it("a coluna da semana e a célula do mês de hoje, que contêm o chip, passam de 3:1 nos dois temas", () => {
+  it("a coluna da semana e a célula do mês de hoje (a borda que marca o dia) passam de 3:1 nos dois temas", () => {
     for (const t of [claro, escuro]) {
       for (const o of DE_ESTADO.filter((x) => x.nome.startsWith("calendário"))) {
         expect(piorPonto(t, o).razao).toBeGreaterThanOrEqual(MINIMO);
@@ -206,13 +209,17 @@ describe("Tarefa 3 · chip de status `hoje` (registrado abaixo de 3:1, redundant
     expect(CHIP.alfa).toBe(0.75);
   });
 
-  it("a coluna de hoje diz 'Hoje' em palavra, e o chip só mora dentro da coluna/célula de hoje", () => {
+  it("o estado `hoje` sai em PALAVRA onde o chip aparece, não só em cor", () => {
     // Selo de texto na coluna da semana de hoje.
     expect(CALENDARIO).toMatch(/\{isToday && <p className="[^"]*">Hoje<\/p>\}/);
     // A coluna e a célula do mês de hoje marcam o dia por borda de estado + aria-current.
     expect(CALENDARIO).toMatch(/aria-current=\{isToday \? "date" : undefined\}/);
     expect(CALENDARIO).toMatch(/aria-current=\{date === hoje \? "date" : undefined\}/);
-    // O estado `hoje` também sai em ícone e título (STATUS_ICONE / ROTULOS_DO_STATUS), não só em cor.
+    // O rótulo do status é o texto "Hoje"...
+    expect(ROTULOS_DO_STATUS.hoje).toBe("Hoje");
+    // ...e ele é escrito: no chip da semana, na lista e no título do chip do mês.
+    expect(CALENDARIO).toMatch(/<Badge[^>]*>\s*\{ROTULOS_DO_STATUS\[derived\]\}\s*<\/Badge>/);
+    expect(CALENDARIO).toMatch(/<p className="truncate text-xs text-muted-foreground">\s*\{ROTULOS_DO_STATUS\[derived\]\}/);
     expect(CALENDARIO).toMatch(/title=\{ROTULOS_DO_STATUS\[status\]\}/);
   });
 });

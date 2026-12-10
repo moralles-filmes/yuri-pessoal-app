@@ -172,12 +172,15 @@ export function Indicador({
 
           {typeof valor === "string" ? (
             // Dinheiro nunca quebra, nunca é cortado e nunca ganha reticências: o tamanho cai até
-            // caber (degrau da coluna + teto do valor). A máscara é mais curta e herda o tamanho.
+            // caber (degrau da coluna + teto do valor). Com o olho fechado o tamanho é SÓ o degrau:
+            // o teto é calculado sobre o valor REAL, e a máscara fixa que o herdasse sairia menor
+            // quanto mais dígitos o valor escondido tivesse (a ordem de grandeza vazaria pela fonte).
             <p
               data-numero-do-cartao
               className={cn(
                 TAMANHO_DO_NUMERO_DO_INDICADOR,
                 fonteDoNumero(valor),
+                "group-data-[ocultar=true]/olho:[font-size:var(--degrau)]",
                 "leading-[1.1] font-semibold tracking-[-0.028em] tabular-nums",
                 valorSemQuebra(valor) && "whitespace-nowrap",
               )}

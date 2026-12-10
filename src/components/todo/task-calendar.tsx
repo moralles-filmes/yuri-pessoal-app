@@ -34,6 +34,7 @@ import { WEEKDAY_SHORT, TODO_PRIORITY_FLAG } from "@/lib/todo/constants";
 import { effectiveStatus } from "@/lib/todo/status";
 import { addDaysIso, weekdayOf } from "@/lib/todo/recurrence";
 import type { TodoTask } from "@/lib/todo/types";
+import { ACESSIBILIDADE_DO_ARRASTAR } from "@/components/shared/anuncios-de-arrastar";
 
 /**
  * Colisão do arraste. `pointerWithin` só existe com ponteiro (mouse/toque) e devolve `[]` pelo
@@ -131,7 +132,12 @@ export function TaskCalendar({
         </div>
       </div>
 
-      <DndContext sensors={sensors} collisionDetection={deteccaoDeColisao} onDragEnd={handleDragEnd}>
+      <DndContext
+        accessibility={ACESSIBILIDADE_DO_ARRASTAR}
+        sensors={sensors}
+        collisionDetection={deteccaoDeColisao}
+        onDragEnd={handleDragEnd}
+      >
         <div className="overflow-x-auto">
           <div className="min-w-[42rem]">
             <div className="grid grid-cols-7 gap-px">

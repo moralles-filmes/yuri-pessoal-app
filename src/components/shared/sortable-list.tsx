@@ -21,6 +21,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { arrayMoveById } from "@/lib/shared/reorder";
+import { ACESSIBILIDADE_DO_ARRASTAR } from "@/components/shared/anuncios-de-arrastar";
 
 /**
  * Lista reordenável por arrastar-e-soltar com **alça dedicada**. Genérica: o consumidor
@@ -61,6 +62,7 @@ export function SortableList<T>({
 
   return (
     <DndContext
+      accessibility={ACESSIBILIDADE_DO_ARRASTAR}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}

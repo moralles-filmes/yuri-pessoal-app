@@ -62,6 +62,7 @@ import {
 import { QuickTaskInput } from "@/components/todo/quick-task-input";
 import type { TodoLabel, TodoProject, TodoTask } from "@/lib/todo/types";
 import { MATERIAL_CARTAO, MATERIAL_LADRILHO } from "@/components/ui/materiais";
+import { ACESSIBILIDADE_DO_ARRASTAR } from "@/components/shared/anuncios-de-arrastar";
 
 /**
  * Colisão do arraste. `pointerWithin` só existe com ponteiro (mouse/toque) e devolve `[]` pelo
@@ -143,7 +144,12 @@ export function TaskBoard({
   const sectionIds = columns.filter((c) => c.id !== NO_SECTION).map((c) => c.id);
 
   return (
-    <DndContext sensors={sensors} collisionDetection={deteccaoDeColisao} onDragEnd={handleDragEnd}>
+    <DndContext
+      accessibility={ACESSIBILIDADE_DO_ARRASTAR}
+      sensors={sensors}
+      collisionDetection={deteccaoDeColisao}
+      onDragEnd={handleDragEnd}
+    >
       <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-3">
         {columns.map((column) => (
           <BoardColumnView
