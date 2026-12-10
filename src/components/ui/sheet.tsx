@@ -6,6 +6,7 @@ import { Dialog as SheetPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { usePortalDismissGuard } from "@/components/ui/use-portal-dismiss-guard"
+import { OrigemDoFoco, useRetornoDoFoco } from "@/components/ui/use-retorno-do-foco"
 import { XIcon } from "lucide-react"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -53,12 +54,14 @@ function SheetContent({
   showCloseButton = true,
   onInteractOutside,
   onPointerDownOutside,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
   const guardDismiss = usePortalDismissGuard()
+  const retornoDoFoco = useRetornoDoFoco()
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -77,8 +80,13 @@ function SheetContent({
           guardDismiss(event)
           onPointerDownOutside?.(event)
         }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          retornoDoFoco.aoFechar(event)
+        }}
         {...props}
       >
+        <OrigemDoFoco aoAbrir={retornoDoFoco.aoAbrir} />
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>

@@ -22,6 +22,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   useDraggable,
   useDroppable,
@@ -198,7 +199,10 @@ export function CalendarClient({
   const chaveGerar = useChaveDeAbertura(generateOpen);
   const chaveDuplicar = useChaveDeAbertura(duplicateOpen);
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor),
+  );
 
   function setParam(key: string, value: string | null) {
     const params = new URLSearchParams(searchParams.toString());

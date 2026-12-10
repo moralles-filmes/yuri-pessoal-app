@@ -563,7 +563,7 @@ function SessionHeader({
     <div className="sticky top-16 z-20 -mx-1 rounded-2xl border bg-background/95 p-3 backdrop-blur sm:p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{session.workoutName}</p>
+          <h1 className="truncate text-sm font-semibold">{session.workoutName}</h1>
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <Timer className="size-3.5" />
             <SessionClock

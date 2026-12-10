@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { usePortalDismissGuard } from "@/components/ui/use-portal-dismiss-guard"
+import { OrigemDoFoco, useRetornoDoFoco } from "@/components/ui/use-retorno-do-foco"
 import { XIcon } from "lucide-react"
 
 function Dialog({
@@ -54,11 +55,13 @@ function DialogContent({
   showCloseButton = true,
   onInteractOutside,
   onPointerDownOutside,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
   const guardDismiss = usePortalDismissGuard()
+  const retornoDoFoco = useRetornoDoFoco()
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -86,8 +89,13 @@ function DialogContent({
           guardDismiss(event)
           onPointerDownOutside?.(event)
         }}
+        onCloseAutoFocus={(event) => {
+          onCloseAutoFocus?.(event)
+          retornoDoFoco.aoFechar(event)
+        }}
         {...props}
       >
+        <OrigemDoFoco aoAbrir={retornoDoFoco.aoAbrir} />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
